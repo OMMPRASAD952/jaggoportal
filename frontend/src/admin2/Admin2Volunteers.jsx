@@ -24,7 +24,9 @@ export default function Admin2Volunteers() {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const togglePresentOnly = async () => {
@@ -62,30 +64,57 @@ export default function Admin2Volunteers() {
           </button>
         </div>
         {presentOnly && presentDate ? (
-          <p className="a2-note" style={{ marginTop: 0 }}>Showing volunteers marked present on {String(presentDate)}.</p>
+          <p className="a2-note" style={{ marginTop: 0 }}>
+            Showing volunteers marked present on {String(presentDate)}.
+          </p>
         ) : null}
         {loading && <p>Loading…</p>}
         {error && <p className="a2-note">{error}</p>}
         {!loading && !error && (
           <div className="a2-table-wrap">
             <table className="a2-table">
-              <thead><tr><th>Volunteer ID</th><th>Name</th><th>Subject</th><th>Free Days</th><th>XP</th><th>Status</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Volunteer ID</th>
+                  <th>Name</th>
+                  <th>Subject</th>
+                  <th>Free Days</th>
+                  <th>XP</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
               <tbody>
                 {shown.map((v) => (
                   <tr className="clickable" key={v.id}>
-                    <td><Link className="a2-link" to={`/admin2/volunteers/${v.id}`}>{v.user_id}</Link></td>
-                    <td><Link className="a2-link" to={`/admin2/volunteers/${v.id}`}>{v.name}</Link></td>
+                    <td>
+                      <Link className="a2-link" to={`/admin2/volunteers/${v.id}`}>
+                        {v.user_id}
+                      </Link>
+                    </td>
+                    <td>
+                      <Link className="a2-link" to={`/admin2/volunteers/${v.id}`}>
+                        {v.name}
+                      </Link>
+                    </td>
                     <td>{v.subject_name}</td>
                     <td>{(v.free_days || []).join(", ")}</td>
                     <td>{v.xp}</td>
-                    <td><Badge tone={v.status === "CAUTION" ? "gold" : v.status === "REMOVED" ? "red" : ""}>{v.status}</Badge></td>
+                    <td>
+                      <Badge
+                        tone={v.status === "CAUTION" ? "gold" : v.status === "REMOVED" ? "red" : ""}
+                      >
+                        {v.status}
+                      </Badge>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-        {!loading && !error && !shown.length && <div className="a2-empty">No volunteers match these filters.</div>}
+        {!loading && !error && !shown.length && (
+          <div className="a2-empty">No volunteers match these filters.</div>
+        )}
       </section>
     </>
   );

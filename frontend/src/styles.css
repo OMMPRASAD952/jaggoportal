@@ -5,17 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design system definition.
- *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ * JAAGO DESIGN SYSTEM
+ * Visual Identity: Forest Green, Warm Ivory/Cream, Soft Gold Accents, Clean White Surfaces.
  */
 
 @theme inline {
@@ -65,83 +56,104 @@
   --color-absent-foreground: var(--absent-foreground);
   --color-special: var(--special);
   --color-special-foreground: var(--special-foreground);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.982 0.011 90);
-  --foreground: oklch(0.28 0.025 65);
+  --radius: 0.75rem;
+
+  /* Warm Ivory / Cream Backgrounds */
+  --background: oklch(0.985 0.014 88);
+  --foreground: oklch(0.22 0.04 150);
+
+  /* Clean Crisp White Surfaces */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  --card-foreground: oklch(0.2 0.04 150);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.48 0.09 135);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.94 0.035 95);
-  --secondary-foreground: oklch(0.33 0.04 70);
-  --muted: oklch(0.955 0.018 115);
-  --muted-foreground: oklch(0.52 0.025 65);
-  --accent: oklch(0.925 0.035 315);
-  --accent-foreground: oklch(0.37 0.055 315);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.84 0.025 80);
-  --input: oklch(0.84 0.025 80);
-  --ring: oklch(0.58 0.09 135);
-  --present: oklch(0.91 0.07 140);
-  --present-foreground: oklch(0.35 0.09 140);
-  --absent: oklch(0.93 0.08 85);
-  --absent-foreground: oklch(0.43 0.09 70);
-  --special: oklch(0.91 0.055 315);
-  --special-foreground: oklch(0.4 0.08 315);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --popover-foreground: oklch(0.2 0.04 150);
+
+  /* Forest Green (Primary Brand) */
+  --primary: oklch(0.38 0.11 155);
+  --primary-foreground: oklch(0.99 0.005 85);
+
+  /* Warm Cream Secondary */
+  --secondary: oklch(0.945 0.025 85);
+  --secondary-foreground: oklch(0.24 0.06 150);
+
+  /* Muted Warm Stone */
+  --muted: oklch(0.955 0.015 88);
+  --muted-foreground: oklch(0.48 0.03 130);
+
+  /* Soft Gold & Amber Accents */
+  --accent: oklch(0.94 0.05 82);
+  --accent-foreground: oklch(0.35 0.08 75);
+  --gold: oklch(0.74 0.14 78);
+  --gold-foreground: oklch(0.24 0.06 70);
+
+  /* Semantic Alerts */
+  --destructive: oklch(0.55 0.22 25);
+  --destructive-foreground: oklch(0.99 0.005 85);
+
+  /* Warm Hairline Borders */
+  --border: oklch(0.89 0.022 85);
+  --input: oklch(0.89 0.022 85);
+  --ring: oklch(0.45 0.1 155);
+
+  /* Attendance & Role Semantic Badges */
+  --present: oklch(0.92 0.08 145);
+  --present-foreground: oklch(0.28 0.1 150);
+  --absent: oklch(0.93 0.08 28);
+  --absent-foreground: oklch(0.42 0.13 25);
+  --special: oklch(0.93 0.07 80);
+  --special-foreground: oklch(0.38 0.1 75);
+
+  /* Charts */
+  --chart-1: oklch(0.42 0.11 155);
+  --chart-2: oklch(0.74 0.14 78);
+  --chart-3: oklch(0.58 0.13 210);
+  --chart-4: oklch(0.7 0.15 45);
+  --chart-5: oklch(0.48 0.16 310);
+
+  /* Sidebar */
+  --sidebar: oklch(0.99 0.008 88);
+  --sidebar-foreground: oklch(0.2 0.04 150);
+  --sidebar-primary: oklch(0.38 0.11 155);
+  --sidebar-primary-foreground: oklch(0.99 0.005 85);
+  --sidebar-accent: oklch(0.95 0.02 85);
+  --sidebar-accent-foreground: oklch(0.25 0.06 150);
+  --sidebar-border: oklch(0.9 0.02 85);
+  --sidebar-ring: oklch(0.45 0.1 155);
 }
 
 .dark {
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  --background: oklch(0.14 0.03 150);
+  --foreground: oklch(0.98 0.01 88);
+  --card: oklch(0.18 0.03 150);
+  --card-foreground: oklch(0.98 0.01 88);
+  --popover: oklch(0.18 0.03 150);
+  --popover-foreground: oklch(0.98 0.01 88);
+  --primary: oklch(0.68 0.12 155);
+  --primary-foreground: oklch(0.12 0.03 150);
+  --secondary: oklch(0.24 0.03 150);
+  --secondary-foreground: oklch(0.98 0.01 88);
+  --muted: oklch(0.24 0.02 150);
+  --muted-foreground: oklch(0.72 0.03 120);
+  --accent: oklch(0.26 0.04 78);
+  --accent-foreground: oklch(0.92 0.08 78);
+  --destructive: oklch(0.65 0.2 25);
+  --destructive-foreground: oklch(0.99 0.005 85);
+  --border: oklch(0.28 0.03 150);
+  --input: oklch(0.28 0.03 150);
+  --ring: oklch(0.68 0.12 155);
+  --sidebar: oklch(0.16 0.03 150);
+  --sidebar-foreground: oklch(0.98 0.01 88);
+  --sidebar-primary: oklch(0.68 0.12 155);
+  --sidebar-primary-foreground: oklch(0.12 0.03 150);
+  --sidebar-accent: oklch(0.22 0.03 150);
+  --sidebar-accent-foreground: oklch(0.98 0.01 88);
+  --sidebar-border: oklch(0.26 0.03 150);
+  --sidebar-ring: oklch(0.68 0.12 155);
 }
 
 @layer base {
@@ -152,46 +164,84 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family:
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      Roboto,
+      "Helvetica Neue",
+      Arial,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
 @layer components {
+  /* ═══════════════════════════════════════════════════════════
+     AMBIENT CANVAS BACKGROUND
+     ═══════════════════════════════════════════════════════════ */
   .jaago-page {
     position: relative;
+    min-height: 100vh;
     overflow-x: hidden;
     background:
-      radial-gradient(circle at 50% 40%, oklch(0.975 0.018 95 / 0.85), transparent 58%),
-      linear-gradient(160deg, oklch(0.985 0.014 95) 0%, oklch(0.975 0.022 92) 55%, oklch(0.965 0.03 90) 100%);
+      radial-gradient(circle at 10% 20%, oklch(0.74 0.14 78 / 0.05), transparent 45%),
+      radial-gradient(circle at 90% 80%, oklch(0.38 0.11 155 / 0.06), transparent 50%),
+      linear-gradient(
+        175deg,
+        oklch(0.99 0.01 88) 0%,
+        oklch(0.98 0.015 86) 50%,
+        oklch(0.97 0.02 84) 100%
+      );
   }
 
+  /* ═══════════════════════════════════════════════════════════
+     DECORATIVE CORNER ORNAMENTS (Starburst Motifs)
+     ═══════════════════════════════════════════════════════════ */
   .jaago-ornament {
     position: fixed;
     z-index: 0;
     pointer-events: none;
     user-select: none;
-    animation: none;
-    transition: none;
+    opacity: 0.65;
   }
 
   .jaago-ornament-gold {
     top: -45px;
     right: -55px;
-    width: min(255px, 30vw);
-    opacity: 0.9;
-    transform-origin: center;
-    animation: jaago-leaf-spin 8s linear infinite;
+    width: min(280px, 32vw);
+    animation: jaago-leaf-spin 24s linear infinite;
   }
 
   .jaago-ornament-violet {
-    bottom: -45px;
+    bottom: -50px;
     left: -55px;
-    width: min(240px, 28vw);
-    opacity: 0.9;
-    transform-origin: center;
-    animation: jaago-leaf-spin 8s linear infinite;
+    width: min(260px, 30vw);
+    animation: jaago-leaf-spin 28s linear infinite reverse;
+  }
+
+  @media (max-width: 768px) {
+    .jaago-ornament {
+      opacity: 0.35;
+    }
+    .jaago-ornament-gold {
+      top: -30px;
+      right: -35px;
+      width: min(160px, 28vw);
+    }
+    .jaago-ornament-violet {
+      bottom: -30px;
+      left: -35px;
+      width: min(150px, 26vw);
+    }
   }
 
   @keyframes jaago-leaf-spin {
+    from {
+      transform: rotate(0deg);
+    }
     to {
       transform: rotate(360deg);
     }
@@ -204,26 +254,450 @@
     }
   }
 
+  /* ═══════════════════════════════════════════════════════════
+     JAAGO WATERMARK — VISIBLE & DARKER
+     Clearly recognizable behind hero content.
+     Uses multiply blending and higher opacity for visibility.
+     ═══════════════════════════════════════════════════════════ */
   .jaago-watermark {
-    position: fixed;
+    position: absolute;
     top: 50%;
     left: 50%;
-    z-index: 0;
-    width: min(620px, 70vw);
-    transform: translate(-50%, -50%);
+    z-index: 1;
+    width: min(100vmin, 1000px);
+    max-width: 1000px;
+    transform: translate(-50%, -50%) scale(1);
     pointer-events: none;
     user-select: none;
-    opacity: 0.14;
-    filter: blur(5px);
-    animation: none;
-    transition: none;
+    opacity: 0.18;
+    mix-blend-mode: multiply;
+    filter: contrast(1.1) saturate(0.7);
+    animation: jb-breathe 14s ease-in-out infinite;
+    transition: opacity 0.3s ease;
   }
 
-  .jaago-surface {
-    border-radius: var(--radius-lg);
-    background: oklch(1 0 0 / 0.96);
+  @keyframes jb-breathe {
+    0%,
+    100% {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0.16;
+    }
+    50% {
+      transform: translate(-50%, -50%) scale(1.03);
+      opacity: 0.22;
+    }
   }
 
+  @media (max-width: 1024px) {
+    .jaago-watermark {
+      width: min(90vmin, 700px);
+      opacity: 0.15;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .jaago-watermark {
+      left: 50%;
+      top: 45%;
+      width: min(85vmin, 500px);
+      opacity: 0.13;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .jaago-watermark {
+      top: 42%;
+      width: min(80vmin, 380px);
+      opacity: 0.11;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .jaago-watermark {
+      animation: none;
+      opacity: 0.18;
+    }
+  }
+
+  @media print {
+    .jaago-watermark,
+    .jaago-ornament {
+      display: none !important;
+    }
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     HERO SECTION PREMIUM STYLING
+     ═══════════════════════════════════════════════════════════ */
+  .jaago-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+      180deg,
+      oklch(0.985 0.012 86) 0%,
+      oklch(0.978 0.018 84) 60%,
+      oklch(0.97 0.022 82) 100%
+    );
+  }
+
+  /* Hero brand heading — premium green-to-gold treatment */
+  .jaago-hero-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    background: linear-gradient(
+      145deg,
+      #0F4D33 0%,
+      #165d3d 35%,
+      #C89B3C 65%,
+      #0F4D33 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 2px 4px oklch(0.2 0.04 150 / 0.15));
+    line-height: 1;
+  }
+
+  .jaago-hero-bar {
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      #C89B3C 20%,
+      #0F4D33 50%,
+      #C89B3C 80%,
+      transparent 100%
+    );
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     PREMIUM PORTAL CARD — ENTRANCE ANIMATIONS
+     Staggered fade-up with scale for a polished reveal.
+     ═══════════════════════════════════════════════════════════ */
+  .jaago-card-animate {
+    opacity: 0;
+    transform: translateY(32px) scale(0.96);
+    animation: jaago-card-enter 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .jaago-card-animate:nth-child(1) { animation-delay: 0.1s; }
+  .jaago-card-animate:nth-child(2) { animation-delay: 0.22s; }
+  .jaago-card-animate:nth-child(3) { animation-delay: 0.34s; }
+  .jaago-card-animate:nth-child(4) { animation-delay: 0.46s; }
+
+  @keyframes jaago-card-enter {
+    0% {
+      opacity: 0;
+      transform: translateY(32px) scale(0.96);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* Developer card staggered entrance */
+  .jaago-dev-animate {
+    opacity: 0;
+    transform: translateY(24px);
+    animation: jaago-dev-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .jaago-dev-animate:nth-child(1) { animation-delay: 0.1s; }
+  .jaago-dev-animate:nth-child(2) { animation-delay: 0.2s; }
+  .jaago-dev-animate:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes jaago-dev-enter {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Hero content fade-up */
+  .jaago-hero-animate {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: jaago-hero-enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .jaago-hero-animate-delay-1 { animation-delay: 0.15s; }
+  .jaago-hero-animate-delay-2 { animation-delay: 0.3s; }
+  .jaago-hero-animate-delay-3 { animation-delay: 0.45s; }
+  .jaago-hero-animate-delay-4 { animation-delay: 0.6s; }
+
+  @keyframes jaago-hero-enter {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Section heading fade-in */
+  .jaago-section-animate {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: jaago-section-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes jaago-section-enter {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Feature pill stagger */
+  .jaago-pill-animate {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+    animation: jaago-pill-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .jaago-pill-animate:nth-child(1) { animation-delay: 0.5s; }
+  .jaago-pill-animate:nth-child(2) { animation-delay: 0.6s; }
+  .jaago-pill-animate:nth-child(3) { animation-delay: 0.7s; }
+  .jaago-pill-animate:nth-child(4) { animation-delay: 0.8s; }
+
+  @keyframes jaago-pill-enter {
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* Respect prefers-reduced-motion for ALL animations */
+  @media (prefers-reduced-motion: reduce) {
+    .jaago-card-animate,
+    .jaago-dev-animate,
+    .jaago-hero-animate,
+    .jaago-hero-animate-delay-1,
+    .jaago-hero-animate-delay-2,
+    .jaago-hero-animate-delay-3,
+    .jaago-hero-animate-delay-4,
+    .jaago-section-animate,
+    .jaago-pill-animate {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+    .jaago-portal-card,
+    .jaago-portal-card:hover,
+    .jaago-portal-card:active,
+    .jaago-portal-icon,
+    .jaago-portal-btn,
+    .jaago-portal-btn:hover,
+    .jaago-portal-btn:active,
+    .jaago-portal-highlight,
+    .jaago-portal-tag,
+    .jaago-portal-title,
+    .jaago-portal-accent,
+    .jaago-portal-btn-arrow {
+      animation: none !important;
+      transition: none !important;
+      transform: none !important;
+    }
+    .jaago-portal-card::after,
+    .jaago-portal-btn::before {
+      display: none !important;
+    }
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     MODERN JAAGO SURFACES & CARDS
+     ═══════════════════════════════════════════════════════════ */
+  .jaago-card {
+    background: oklch(1 0 0 / 0.95);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow:
+      0 10px 30px -10px oklch(0.2 0.04 150 / 0.08),
+      0 2px 6px -1px oklch(0.2 0.04 150 / 0.03);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .jaago-card:hover {
+    box-shadow:
+      0 18px 40px -10px oklch(0.2 0.04 150 / 0.13),
+      0 6px 14px -2px oklch(0.2 0.04 150 / 0.06);
+    border-color: color-mix(in oklch, var(--color-primary), var(--color-border) 60%);
+    transform: translateY(-2px);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     PREMIUM BUTTONS
+     ═══════════════════════════════════════════════════════════ */
+  .jaago-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, oklch(0.4 0.12 155) 0%, oklch(0.34 0.1 155) 100%);
+    color: oklch(0.99 0.005 85);
+    font-weight: 600;
+    font-size: 0.925rem;
+    padding: 0.65rem 1.35rem;
+    border-radius: var(--radius-md);
+    border: 1px solid oklch(0.32 0.09 155);
+    box-shadow: 0 4px 14px oklch(0.38 0.11 155 / 0.25);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .jaago-btn-primary:hover {
+    background: linear-gradient(135deg, oklch(0.44 0.13 155) 0%, oklch(0.36 0.11 155) 100%);
+    box-shadow: 0 8px 22px oklch(0.38 0.11 155 / 0.35);
+    transform: translateY(-2px);
+  }
+
+  .jaago-btn-primary:active {
+    transform: translateY(0) scale(0.985);
+    box-shadow: 0 2px 8px oklch(0.38 0.11 155 / 0.25);
+  }
+
+  .jaago-btn-primary:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 3px oklch(0.38 0.11 155 / 0.35),
+      0 4px 14px oklch(0.38 0.11 155 / 0.25);
+  }
+
+  .jaago-btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, oklch(0.78 0.15 78) 0%, oklch(0.7 0.13 75) 100%);
+    color: oklch(0.18 0.04 70);
+    font-weight: 700;
+    font-size: 0.925rem;
+    padding: 0.65rem 1.35rem;
+    border-radius: var(--radius-md);
+    border: 1px solid oklch(0.72 0.13 75);
+    box-shadow: 0 4px 14px oklch(0.74 0.14 78 / 0.28);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .jaago-btn-gold:hover {
+    background: linear-gradient(135deg, oklch(0.82 0.16 80) 0%, oklch(0.74 0.14 78) 100%);
+    box-shadow: 0 8px 22px oklch(0.74 0.14 78 / 0.38);
+    transform: translateY(-2px);
+  }
+
+  .jaago-btn-gold:active {
+    transform: translateY(0) scale(0.985);
+    box-shadow: 0 2px 8px oklch(0.74 0.14 78 / 0.28);
+  }
+
+  .jaago-btn-gold:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 3px oklch(0.74 0.14 78 / 0.4),
+      0 4px 14px oklch(0.74 0.14 78 / 0.28);
+  }
+
+  .jaago-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: oklch(1 0 0);
+    color: var(--color-foreground);
+    font-weight: 600;
+    font-size: 0.925rem;
+    padding: 0.65rem 1.35rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 2px 5px oklch(0.2 0.04 150 / 0.04);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .jaago-btn-secondary:hover {
+    background: var(--color-secondary);
+    border-color: color-mix(in oklch, var(--color-primary), var(--color-border) 40%);
+    box-shadow: 0 6px 16px oklch(0.2 0.04 150 / 0.08);
+    transform: translateY(-2px);
+  }
+
+  .jaago-btn-secondary:active {
+    transform: translateY(0) scale(0.985);
+    box-shadow: 0 1px 3px oklch(0.2 0.04 150 / 0.04);
+  }
+
+  .jaago-btn-secondary:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 3px oklch(0.38 0.11 155 / 0.25),
+      0 2px 5px oklch(0.2 0.04 150 / 0.04);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     BADGE PILLS
+     ═══════════════════════════════════════════════════════════ */
+  .jaago-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .jaago-pill-present {
+    background: var(--color-present);
+    color: var(--color-present-foreground);
+  }
+  .jaago-pill-absent {
+    background: var(--color-absent);
+    color: var(--color-absent-foreground);
+  }
+  .jaago-pill-special {
+    background: var(--color-special);
+    color: var(--color-special-foreground);
+  }
+  .jaago-pill-forest {
+    background: oklch(0.92 0.06 155);
+    color: oklch(0.28 0.1 155);
+  }
+  .jaago-pill-gold {
+    background: oklch(0.94 0.06 82);
+    color: oklch(0.35 0.09 75);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     INPUT FIELDS
+     ═══════════════════════════════════════════════════════════ */
+  .jaago-input {
+    width: 100%;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: oklch(1 0 0);
+    padding: 0.65rem 0.9rem;
+    font-size: 0.925rem;
+    color: var(--color-foreground);
+    outline: none;
+    transition: all 0.15s ease;
+  }
+
+  .jaago-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px oklch(0.38 0.11 155 / 0.15);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     STATUS SELECT
+     ═══════════════════════════════════════════════════════════ */
   .status-select {
     min-width: 112px;
     border-radius: var(--radius-md);
@@ -233,10 +707,17 @@
     font-weight: 700;
     outline: none;
   }
-
-  .status-select:focus { box-shadow: 0 0 0 2px var(--color-ring); }
-  .status-present { background: var(--color-present); color: var(--color-present-foreground); }
-  .status-absent { background: var(--color-absent); color: var(--color-absent-foreground); }
+  .status-select:focus {
+    box-shadow: 0 0 0 2px var(--color-ring);
+  }
+  .status-present {
+    background: var(--color-present);
+    color: var(--color-present-foreground);
+  }
+  .status-absent {
+    background: var(--color-absent);
+    color: var(--color-absent-foreground);
+  }
 
   .assigned-pill,
   .special-pill {
@@ -246,305 +727,306 @@
     font-size: 0.7rem;
     font-weight: 800;
   }
-
-  .assigned-pill { background: var(--color-secondary); color: var(--color-secondary-foreground); }
-  .special-pill { background: var(--color-special); color: var(--color-special-foreground); }
-
-  .portal-home {
-    min-height: 100vh;
-    scroll-behavior: smooth;
+  .assigned-pill {
+    background: var(--color-secondary);
+    color: var(--color-secondary-foreground);
+  }
+  .special-pill {
+    background: var(--color-special);
+    color: var(--color-special-foreground);
   }
 
-  .portal-header {
+  /* ═══════════════════════════════════════════════════════════
+     PREMIUM PORTAL CARD — HOVER, GLOW & MICRO-INTERACTIONS
+     ═══════════════════════════════════════════════════════════ */
+  .jaago-portal-card {
     position: relative;
-    z-index: 10;
-    display: flex;
-    min-height: 72px;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid color-mix(in oklch, var(--color-border), transparent 42%);
-    background: oklch(0.995 0.008 92 / 0.94);
-    padding: 0.65rem max(1.25rem, calc((100vw - 1120px) / 2));
-    box-shadow: 0 5px 18px oklch(0.36 0.035 70 / 0.07);
+    transition:
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.35s ease;
+    will-change: transform, box-shadow;
   }
 
-  .portal-brand {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    color: var(--color-foreground);
-    text-decoration: none;
+  /* Soft outer glow ring via pseudo-element */
+  .jaago-portal-card::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    z-index: -1;
   }
 
-  .portal-brand img {
-    width: 36px;
-    height: 36px;
-    object-fit: contain;
+  .jaago-portal-card--forest::after {
+    box-shadow: 0 0 0 3px oklch(0.38 0.11 155 / 0.12), 0 0 24px 4px oklch(0.38 0.11 155 / 0.08);
   }
 
-  .portal-brand strong {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 1.05rem;
+  .jaago-portal-card--gold::after {
+    box-shadow: 0 0 0 3px oklch(0.74 0.14 78 / 0.14), 0 0 24px 4px oklch(0.74 0.14 78 / 0.09);
   }
 
-  .portal-header nav {
-    display: flex;
-    gap: clamp(1.15rem, 3vw, 2rem);
+  .jaago-portal-card:hover {
+    transform: translateY(-8px) scale(1.015);
+    box-shadow:
+      0 24px 56px -14px oklch(0.2 0.04 150 / 0.16),
+      0 10px 24px -6px oklch(0.2 0.04 150 / 0.08);
   }
 
-  .portal-header nav a {
-    color: var(--color-foreground);
-    font-size: 0.88rem;
-    font-weight: 800;
-    text-decoration: none;
+  .jaago-portal-card:hover::after {
+    opacity: 1;
   }
 
-  .portal-header nav a:hover { color: var(--color-primary); }
+  .jaago-portal-card:active {
+    transform: translateY(-2px) scale(1.005);
+    transition-duration: 0.12s;
+  }
 
-  .portal-content {
+  /* ── Top accent strip expansion on hover ── */
+  .jaago-portal-accent {
+    transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  }
+
+  .jaago-portal-card:hover .jaago-portal-accent {
+    height: 3px;
+  }
+
+  /* ── Icon container premium hover ── */
+  .jaago-portal-icon {
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s ease,
+      background-color 0.3s ease;
+  }
+
+  .jaago-portal-card:hover .jaago-portal-icon {
+    transform: scale(1.12) translateY(-2px);
+    box-shadow:
+      0 6px 16px -4px oklch(0.2 0.04 150 / 0.12),
+      0 2px 6px -1px oklch(0.2 0.04 150 / 0.06);
+  }
+
+  .jaago-portal-card:hover .jaago-portal-icon--forest {
+    background-color: oklch(0.88 0.1 145);
+  }
+
+  .jaago-portal-card:hover .jaago-portal-icon--gold {
+    background-color: oklch(0.91 0.08 82);
+  }
+
+  /* ── Icon SVG subtle animation ── */
+  .jaago-portal-icon svg {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .jaago-portal-card:hover .jaago-portal-icon svg {
+    transform: rotate(6deg) scale(1.05);
+  }
+
+  /* ── Card title color shift ── */
+  .jaago-portal-title {
+    transition: color 0.3s ease, letter-spacing 0.3s ease;
+  }
+
+  .jaago-portal-card:hover .jaago-portal-title--forest {
+    color: oklch(0.34 0.12 155);
+  }
+
+  .jaago-portal-card:hover .jaago-portal-title--gold {
+    color: oklch(0.62 0.13 78);
+  }
+
+  /* ── Card tag pill subtle shift ── */
+  .jaago-portal-tag {
+    transition: background-color 0.3s ease, transform 0.3s ease;
+  }
+
+  .jaago-portal-card:hover .jaago-portal-tag {
+    background-color: oklch(0.94 0.025 88);
+    transform: translateX(2px);
+  }
+
+  /* ── Highlight list items staggered reveal ── */
+  .jaago-portal-highlight {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  }
+
+  .jaago-portal-card:hover .jaago-portal-highlight {
+    transform: translateX(3px);
+  }
+
+  .jaago-portal-card:hover .jaago-portal-highlight:nth-child(1) {
+    transition-delay: 0s;
+  }
+  .jaago-portal-card:hover .jaago-portal-highlight:nth-child(2) {
+    transition-delay: 0.04s;
+  }
+  .jaago-portal-card:hover .jaago-portal-highlight:nth-child(3) {
+    transition-delay: 0.08s;
+  }
+
+  /* ── Highlight check icon pulse ── */
+  .jaago-portal-highlight-icon {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .jaago-portal-card:hover .jaago-portal-highlight-icon {
+    transform: scale(1.2);
+  }
+
+  /* ── Card action button premium hover ── */
+  .jaago-portal-btn {
     position: relative;
-    z-index: 2;
-    width: min(1120px, calc(100% - 2rem));
-    margin: 0 auto;
-    padding: 2.6rem 0 4rem;
-  }
-
-  .portal-about {
-    display: grid;
-    grid-template-columns: 190px 1fr;
-    align-items: center;
-    gap: 2.25rem;
-  }
-
-  .portal-logo-card,
-  .portal-about-copy,
-  .portal-choice {
-    background: oklch(1 0 0 / 0.96);
-    box-shadow: 0 14px 34px oklch(0.36 0.035 70 / 0.08);
-  }
-
-  .portal-logo-card {
-    display: grid;
-    aspect-ratio: 1;
-    place-items: center;
     overflow: hidden;
-    border: 1px solid oklch(0.81 0.09 92);
-    border-radius: 28px;
-    padding: 1.4rem;
+    transition:
+      background-color 0.3s ease,
+      box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .portal-logo-card img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+  /* Shimmer overlay on hover */
+  .jaago-portal-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 40%,
+      oklch(1 0 0 / 0.12) 50%,
+      transparent 60%
+    );
+    transform: translateX(-100%);
+    transition: transform 0.5s ease;
+    pointer-events: none;
   }
 
-  .portal-about-copy {
-    border-top: 5px solid var(--color-primary);
-    border-radius: 20px;
-    padding: 1.7rem 2rem;
+  .jaago-portal-card:hover .jaago-portal-btn::before {
+    transform: translateX(100%);
   }
 
-  .portal-about-copy h2,
-  .portal-choice h2 {
-    font-family: Georgia, "Times New Roman", serif;
-    color: var(--color-foreground);
+  .jaago-portal-btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 8px 20px -4px oklch(0.2 0.04 150 / 0.2),
+      0 3px 8px -2px oklch(0.2 0.04 150 / 0.08);
   }
 
-  .portal-about-copy h2 { margin: 0 0 0.75rem; font-size: 1.45rem; }
-  .portal-about-copy p,
-  .portal-choice p {
-    color: var(--color-muted-foreground);
-    line-height: 1.7;
-  }
-  .portal-about-copy p { margin: 0; font-size: 0.95rem; }
-
-  .portal-developers {
-    margin-top: 2.25rem;
+  .jaago-portal-btn:active {
+    transform: translateY(0) scale(0.98);
+    transition-duration: 0.1s;
   }
 
-  .portal-developers h2 {
-    margin: 0 0 1.1rem;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 1.45rem;
-    color: var(--color-foreground);
-    text-align: center;
+  /* ── Button arrow icon slide ── */
+  .jaago-portal-btn-arrow {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .portal-developer-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.6rem;
+  .jaago-portal-btn:hover .jaago-portal-btn-arrow {
+    transform: translateX(4px);
   }
 
-  .developer-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    background: oklch(1 0 0 / 0.96);
-    box-shadow: 0 14px 34px oklch(0.36 0.035 70 / 0.08);
-    border-top: 5px solid var(--color-primary);
-    border-radius: 20px;
-    padding: 1.7rem;
-  }
-
-  .developer-avatar {
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: var(--color-present);
-    color: var(--color-primary);
-    font-family: Georgia, "Times New Roman", serif;
-    font-weight: 800;
-    font-size: 1.25rem;
-  }
-
-  .developer-card h3 { margin: 1rem 0 0.2rem; font-size: 1.1rem; color: var(--color-foreground); }
-  .developer-role { margin: 0 0 0.8rem; font-size: 0.85rem; font-weight: 700; color: var(--color-primary); }
-  .developer-bio { flex: 1; margin: 0 0 1.1rem; font-size: 0.88rem; line-height: 1.65; color: var(--color-muted-foreground); }
-
-  .developer-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    color: var(--color-special-foreground);
-    font-size: 0.88rem;
-    font-weight: 800;
-    text-decoration: none;
-  }
-  .developer-link:hover { text-decoration: underline; }
-
-  .portal-intro {
-    padding: 1.6rem 1rem 0.55rem;
-    text-align: center;
-  }
-
-  .portal-intro h1 {
-    margin: 0;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(2rem, 5vw, 3.15rem);
-    font-weight: 800;
-    line-height: 1.1;
-  }
-
-  .portal-intro h1 span:nth-child(1) { color: var(--color-foreground); }
-  .portal-intro h1 span:nth-child(2) { color: var(--color-primary); }
-  .portal-intro h1 span:nth-child(3) { color: var(--color-special-foreground); }
-  .portal-intro p { margin: 0.45rem 0 0; color: var(--color-muted-foreground); font-style: italic; }
-
-  .portal-choice-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.6rem;
-  }
-
-  .portal-choice {
-    display: flex;
-    min-height: 245px;
-    flex-direction: column;
-    align-items: flex-start;
-    border-radius: 20px;
-    padding: 1.7rem;
-  }
-
-  .portal-choice-green { border-top: 5px solid var(--color-primary); }
-  .portal-choice-violet { border-top: 5px solid var(--color-special-foreground); }
-  .portal-choice-gold { border-top: 5px solid oklch(0.75 0.16 90); }
-
-  .portal-choice-icon {
-    display: grid;
-    width: 48px;
-    height: 48px;
-    place-items: center;
-    border-radius: 13px;
-  }
-
-  .portal-choice-green .portal-choice-icon { background: var(--color-present); color: var(--color-primary); }
-  .portal-choice-violet .portal-choice-icon { background: var(--color-special); color: var(--color-special-foreground); }
-  .portal-choice-gold .portal-choice-icon { background: var(--color-absent); color: var(--color-absent-foreground); }
-  .portal-choice h2 { margin: 1rem 0 0.45rem; font-size: 1.35rem; }
-  .portal-choice p { flex: 1; margin: 0 0 1.1rem; font-size: 0.94rem; }
-  .portal-choice a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    color: var(--color-primary);
-    font-size: 0.9rem;
-    font-weight: 800;
-    text-decoration: none;
-  }
-  .portal-choice-violet a { color: var(--color-special-foreground); }
-  .portal-choice-gold a { color: var(--color-absent-foreground); }
-  .portal-choice a:hover { text-decoration: underline; }
-
-  @media (max-width: 700px) {
-    .portal-header { min-height: 64px; }
-    .portal-brand strong { font-size: 0.9rem; }
-    .portal-header nav { gap: 0.9rem; }
-    .portal-header nav a { font-size: 0.78rem; }
-    .portal-content { padding-top: 1.4rem; }
-    .portal-about { grid-template-columns: 1fr; gap: 1rem; }
-    .portal-logo-card { width: 145px; justify-self: center; }
-    .portal-about-copy { padding: 1.25rem; }
-    .portal-choice-grid { grid-template-columns: 1fr; gap: 1rem; }
-    .portal-choice { min-height: 225px; }
-    .portal-developer-grid { grid-template-columns: 1fr; gap: 1rem; }
-  }
-}
-
-@layer components {
-  .portal-secondary {
+  /* ── Secondary links underline animation ── */
+  .jaago-portal-link {
     position: relative;
-    z-index: 1;
-    margin: 1.5rem auto 0;
-    max-width: 960px;
-    background: rgba(255, 253, 248, 0.92);
-    border: 1px solid rgba(190, 170, 140, 0.35);
-    border-radius: 14px;
-    padding: 1.1rem 1.4rem;
-    box-shadow: 0 8px 24px rgba(80, 60, 30, 0.08);
-  }
-  .portal-secondary h2 {
-    margin: 0 0 0.6rem;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 1.1rem;
-    color: var(--color-foreground);
-  }
-  .portal-secondary ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem 1.4rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .portal-secondary a {
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--color-special-foreground);
     text-decoration: none;
+    transition: color 0.25s ease;
   }
-  .portal-secondary a:hover { text-decoration: underline; }
-}
 
-.portal-choice-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(124, 92, 191, 0.15);
-}
-.portal-choice-links a {
-  font-size: 14px;
-  font-weight: 600;
-  color: #5f43a0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.portal-choice-links a:hover {
-  color: #7c5cbf;
+  .jaago-portal-link::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: oklch(0.38 0.11 155);
+    transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .jaago-portal-link:hover::after {
+    width: 100%;
+  }
+
+  /* ── Card internal divider transition ── */
+  .jaago-portal-divider {
+    transition: border-color 0.3s ease;
+  }
+
+  .jaago-portal-card:hover .jaago-portal-divider--forest {
+    border-color: oklch(0.38 0.11 155 / 0.2);
+  }
+
+  .jaago-portal-card:hover .jaago-portal-divider--gold {
+    border-color: oklch(0.74 0.14 78 / 0.2);
+  }
+
+  /* ── Touch-friendly: on touch devices remove hover-only reliance ── */
+  @media (hover: none) {
+    .jaago-portal-card:hover {
+      transform: none;
+      box-shadow:
+        0 10px 30px -10px oklch(0.2 0.04 150 / 0.08),
+        0 2px 6px -1px oklch(0.2 0.04 150 / 0.03);
+    }
+    .jaago-portal-card:hover::after {
+      opacity: 0;
+    }
+    .jaago-portal-card:active {
+      transform: scale(0.98);
+      transition-duration: 0.12s;
+    }
+    .jaago-portal-card:hover .jaago-portal-icon {
+      transform: none;
+      box-shadow: none;
+    }
+    .jaago-portal-card:hover .jaago-portal-highlight {
+      transform: none;
+    }
+    .jaago-portal-card:hover .jaago-portal-accent {
+      height: 1px;
+    }
+    .jaago-portal-btn:hover {
+      transform: none;
+    }
+    .jaago-portal-btn:active {
+      transform: scale(0.97);
+    }
+  }
+
+  /* Section divider gradient */
+  .jaago-section-divider {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      oklch(0.89 0.022 85) 20%,
+      oklch(0.74 0.14 78 / 0.3) 50%,
+      oklch(0.89 0.022 85) 80%,
+      transparent 100%
+    );
+  }
+
+  /* About section emblem float */
+  .jaago-emblem-float {
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .jaago-emblem-float:hover {
+    transform: scale(1.06) rotate(-2deg);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     MOBILE NAVIGATION DRAWER
+     ═══════════════════════════════════════════════════════════ */
+  .jaago-mobile-menu {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .jaago-mobile-menu {
+      display: flex;
+    }
+  }
 }

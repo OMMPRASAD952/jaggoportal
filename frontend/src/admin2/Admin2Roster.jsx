@@ -50,7 +50,14 @@ export default function Admin2Roster() {
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const [modalVolunteer, setModalVolunteer] = useState(null);
-  const [form, setForm] = useState({ assigned_class: "", task: "TEACHING", instruction: "", attachment: null, homework: "", homeworkFile: null });
+  const [form, setForm] = useState({
+    assigned_class: "",
+    task: "TEACHING",
+    instruction: "",
+    attachment: null,
+    homework: "",
+    homeworkFile: null,
+  });
   const [msg, setMsg] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -72,24 +79,35 @@ export default function Admin2Roster() {
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
   const assignedVolunteerIds = new Set(tomorrowAssignments.map((a) => a.volunteer));
   // Only surface volunteers the backend would actually accept for
   // tomorrow: free on tomorrow's weekday (Sunday is never assignable),
   // not already assigned tomorrow, and not removed.
-  const free = tomorrowWeekday === "Sunday"
-    ? []
-    : volunteers.filter((v) =>
-        !assignedVolunteerIds.has(v.id) &&
-        v.status !== "REMOVED" &&
-        (v.free_days || []).includes(tomorrowWeekday)
-      );
+  const free =
+    tomorrowWeekday === "Sunday"
+      ? []
+      : volunteers.filter(
+          (v) =>
+            !assignedVolunteerIds.has(v.id) &&
+            v.status !== "REMOVED" &&
+            (v.free_days || []).includes(tomorrowWeekday),
+        );
 
   const openModal = (volunteer) => {
     setModalVolunteer(volunteer);
     setMsg("");
-    setForm({ assigned_class: "", task: "TEACHING", instruction: "", attachment: null, homework: "", homeworkFile: null });
+    setForm({
+      assigned_class: "",
+      task: "TEACHING",
+      instruction: "",
+      attachment: null,
+      homework: "",
+      homeworkFile: null,
+    });
     setPickerOpen(false);
   };
 
@@ -127,32 +145,66 @@ export default function Admin2Roster() {
 
   return (
     <>
-      <PageHead title="Registered Volunteers" subtitle="Full roster, plus who is assigned to duty tomorrow" />
+      <PageHead
+        title="Registered Volunteers"
+        subtitle="Full roster, plus who is assigned to duty tomorrow"
+      />
 
       <div className="a2-overview-stats a2-panel">
-        <div className="a2-stat"><strong>{volunteers.length}</strong><span>Registered</span></div>
-        <div className="a2-stat"><strong className="a2-green-num">{tomorrowAssignments.length}</strong><span>Assigned Tomorrow</span></div>
+        <div className="a2-stat">
+          <strong>{volunteers.length}</strong>
+          <span>Registered</span>
+        </div>
+        <div className="a2-stat">
+          <strong className="a2-green-num">{tomorrowAssignments.length}</strong>
+          <span>Assigned Tomorrow</span>
+        </div>
       </div>
 
       <div className="a2-actions" style={{ margin: "16px 0" }}>
-        <button type="button" className={`a2-button small ${tab === "registered" ? "" : "secondary"}`} onClick={() => setTab("registered")}>Registered Volunteers</button>
-        <button type="button" className={`a2-button small ${tab === "assigned" ? "" : "secondary"}`} onClick={() => setTab("assigned")}>Assigned Volunteers</button>
+        <button
+          type="button"
+          className={`a2-button small ${tab === "registered" ? "" : "secondary"}`}
+          onClick={() => setTab("registered")}
+        >
+          Registered Volunteers
+        </button>
+        <button
+          type="button"
+          className={`a2-button small ${tab === "assigned" ? "" : "secondary"}`}
+          onClick={() => setTab("assigned")}
+        >
+          Assigned Volunteers
+        </button>
       </div>
 
       {error && <p className="a2-note">{error}</p>}
 
       {tab === "assigned" && (
         <section className="a2-panel" style={{ marginBottom: 16 }}>
-          <button type="button" className="a2-button small" onClick={() => setPickerOpen((v) => !v)}>
+          <button
+            type="button"
+            className="a2-button small"
+            onClick={() => setPickerOpen((v) => !v)}
+          >
             {pickerOpen ? "− Close List" : "+ Assign Volunteer"}
           </button>
           {pickerOpen && (
             <div style={{ marginTop: 12 }}>
-              <p style={{ margin: "0 0 8px", color: "var(--a2-muted)" }}>Volunteers free tomorrow, not yet assigned</p>
-              {free.length === 0 ? <p className="a2-empty">No unassigned volunteers available.</p> : (
+              <p style={{ margin: "0 0 8px", color: "var(--a2-muted)" }}>
+                Volunteers free tomorrow, not yet assigned
+              </p>
+              {free.length === 0 ? (
+                <p className="a2-empty">No unassigned volunteers available.</p>
+              ) : (
                 <div className="a2-actions" style={{ flexWrap: "wrap" }}>
                   {free.map((v) => (
-                    <button key={v.id} type="button" className="a2-button small secondary" onClick={() => openModal(v)}>
+                    <button
+                      key={v.id}
+                      type="button"
+                      className="a2-button small secondary"
+                      onClick={() => openModal(v)}
+                    >
                       {v.user_id} — {v.name} ({v.subject_name})
                     </button>
                   ))}
@@ -168,28 +220,80 @@ export default function Admin2Roster() {
           <div className="a2-table-wrap">
             {tab === "registered" ? (
               <table className="a2-table">
-                <thead><tr><th>Sl</th><th>Jaago User ID</th><th>Name</th><th>Subject</th><th>Free Days</th><th>Status</th></tr></thead>
-                <tbody>{volunteers.map((v, i) => (
-                  <tr key={v.id}><td>{i + 1}</td><td>{v.user_id}</td><td>{v.name}</td><td>{v.subject_name}</td><td>{(v.free_days || []).join(", ")}</td><td><Badge tone={v.status === "REMOVED" ? "red" : v.status === "CAUTION" ? "gold" : ""}>{v.status}</Badge></td></tr>
-                ))}</tbody>
+                <thead>
+                  <tr>
+                    <th>Sl</th>
+                    <th>Jaago User ID</th>
+                    <th>Name</th>
+                    <th>Subject</th>
+                    <th>Free Days</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {volunteers.map((v, i) => (
+                    <tr key={v.id}>
+                      <td>{i + 1}</td>
+                      <td>{v.user_id}</td>
+                      <td>{v.name}</td>
+                      <td>{v.subject_name}</td>
+                      <td>{(v.free_days || []).join(", ")}</td>
+                      <td>
+                        <Badge
+                          tone={
+                            v.status === "REMOVED" ? "red" : v.status === "CAUTION" ? "gold" : ""
+                          }
+                        >
+                          {v.status}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
               </table>
             ) : (
               <table className="a2-table">
-                <thead><tr><th>Volunteer</th><th>Class</th><th>Task</th><th>Instruction</th><th>Email Status</th></tr></thead>
-                <tbody>{tomorrowAssignments.map((a) => (
-                  <tr key={a.id}>
-                    <td>{a.volunteer_name} ({a.volunteer_user_id})</td>
-                    <td>{a.assigned_class_display}</td>
-                    <td>{a.task_display}</td>
-                    <td>{a.instruction}</td>
-                    <td><Badge tone={a.email_status === "SENT" ? "green" : a.email_status === "FAILED" ? "red" : ""}>{a.email_status}</Badge></td>
+                <thead>
+                  <tr>
+                    <th>Volunteer</th>
+                    <th>Class</th>
+                    <th>Task</th>
+                    <th>Instruction</th>
+                    <th>Email Status</th>
                   </tr>
-                ))}</tbody>
+                </thead>
+                <tbody>
+                  {tomorrowAssignments.map((a) => (
+                    <tr key={a.id}>
+                      <td>
+                        {a.volunteer_name} ({a.volunteer_user_id})
+                      </td>
+                      <td>{a.assigned_class_display}</td>
+                      <td>{a.task_display}</td>
+                      <td>{a.instruction}</td>
+                      <td>
+                        <Badge
+                          tone={
+                            a.email_status === "SENT"
+                              ? "green"
+                              : a.email_status === "FAILED"
+                                ? "red"
+                                : ""
+                          }
+                        >
+                          {a.email_status}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
               </table>
             )}
           </div>
           {tab === "assigned" && tomorrowAssignments.length === 0 && (
-            <p className="a2-empty">No volunteers assigned for tomorrow yet — use “+ Assign Volunteer” above.</p>
+            <p className="a2-empty">
+              No volunteers assigned for tomorrow yet — use “+ Assign Volunteer” above.
+            </p>
           )}
         </section>
       )}
@@ -199,36 +303,81 @@ export default function Admin2Roster() {
           <div className="a2-modal">
             <div className="a2-modal-head">
               <h3>Assign Work — {modalVolunteer.name}</h3>
-              <button type="button" className="a2-overview-close" onClick={() => setModalVolunteer(null)}>×</button>
+              <button
+                type="button"
+                className="a2-overview-close"
+                onClick={() => setModalVolunteer(null)}
+              >
+                ×
+              </button>
             </div>
             <form className="a2-modal-body" onSubmit={submitAssignment}>
-              <label>Class
-                <select value={form.assigned_class} onChange={(e) => setForm({ ...form, assigned_class: e.target.value })}>
+              <label>
+                Class
+                <select
+                  value={form.assigned_class}
+                  onChange={(e) => setForm({ ...form, assigned_class: e.target.value })}
+                >
                   <option value="">Select Class</option>
-                  {CLASS_CHOICES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+                  {CLASS_CHOICES.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
+                  ))}
                 </select>
               </label>
-              <label>Task
-                <select value={form.task} onChange={(e) => setForm({ ...form, task: e.target.value })}>
-                  {TASK_CHOICES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+              <label>
+                Task
+                <select
+                  value={form.task}
+                  onChange={(e) => setForm({ ...form, task: e.target.value })}
+                >
+                  {TASK_CHOICES.map((t) => (
+                    <option key={t.value} value={t.value}>
+                      {t.label}
+                    </option>
+                  ))}
                 </select>
               </label>
-              <label>Instruction
-                <textarea rows={4} placeholder="Describe the task for this volunteer…" value={form.instruction} onChange={(e) => setForm({ ...form, instruction: e.target.value })} />
+              <label>
+                Instruction
+                <textarea
+                  rows={4}
+                  placeholder="Describe the task for this volunteer…"
+                  value={form.instruction}
+                  onChange={(e) => setForm({ ...form, instruction: e.target.value })}
+                />
               </label>
-              <label>Attach Module (PDF / doc / image)
-                <input type="file" onChange={(e) => setForm({ ...form, attachment: e.target.files?.[0] || null })} />
+              <label>
+                Attach Module (PDF / doc / image)
+                <input
+                  type="file"
+                  onChange={(e) => setForm({ ...form, attachment: e.target.files?.[0] || null })}
+                />
               </label>
-              <label>Attach Homework (optional)
-                <input type="file" onChange={(e) => setForm({ ...form, homeworkFile: e.target.files?.[0] || null })} />
+              <label>
+                Attach Homework (optional)
+                <input
+                  type="file"
+                  onChange={(e) => setForm({ ...form, homeworkFile: e.target.files?.[0] || null })}
+                />
               </label>
-              <label>Send To
+              <label>
+                Send To
                 <input type="email" readOnly value={modalVolunteer.email || ""} />
               </label>
               {msg && <p style={{ color: "#b3261e", margin: 0 }}>{msg}</p>}
               <div className="a2-modal-actions">
-                <button type="button" className="a2-button small secondary" onClick={() => setModalVolunteer(null)}>Cancel</button>
-                <button type="submit" className="a2-button small" disabled={submitting}>{submitting ? "Sending…" : "Send Email"}</button>
+                <button
+                  type="button"
+                  className="a2-button small secondary"
+                  onClick={() => setModalVolunteer(null)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="a2-button small" disabled={submitting}>
+                  {submitting ? "Sending…" : "Send Email"}
+                </button>
               </div>
             </form>
           </div>

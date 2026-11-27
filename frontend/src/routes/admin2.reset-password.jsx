@@ -9,7 +9,10 @@ export const Route = createFileRoute("/admin2/reset-password")({
   head: () => ({
     meta: [
       { title: "Admin 2 Reset Password — Jaago Teaching Portal" },
-      { name: "description", content: "Choose a new Admin 2 password for the Jaago Teaching Portal." },
+      {
+        name: "description",
+        content: "Choose a new Admin 2 password for the Jaago Teaching Portal.",
+      },
       { property: "og:title", content: "Admin 2 Reset Password — Jaago Teaching Portal" },
       { property: "og:description", content: "Choose a new Admin 2 password." },
       { property: "og:type", content: "website" },

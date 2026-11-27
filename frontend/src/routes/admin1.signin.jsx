@@ -25,12 +25,19 @@ export const Route = createFileRoute("/admin1/signin")({
         const data = await loginWithUsername(values.username, values.password);
         if (data.profile?.role !== "ADMIN1") {
           tokenStorage.clear();
-          throw new Error("This account is not registered as Admin 1. Please use the correct sign in page.");
+          throw new Error(
+            "This account is not registered as Admin 1. Please use the correct sign in page.",
+          );
         }
         return data;
       }}
       fields={[
-        { name: "username", label: "Admin 1 Username", placeholder: "admin1", autoComplete: "username" },
+        {
+          name: "username",
+          label: "Admin 1 Username",
+          placeholder: "admin1",
+          autoComplete: "username",
+        },
         { name: "password", label: "Password", type: "password", autoComplete: "current-password" },
       ]}
       links={[{ to: "/admin1/forgot-password", label: "Forgot password?" }]}

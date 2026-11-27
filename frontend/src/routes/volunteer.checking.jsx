@@ -5,7 +5,10 @@ export const Route = createFileRoute("/volunteer/checking")({
   head: () => ({
     meta: [
       { title: "Homework Checking — Jaago Teaching Portal" },
-      { name: "description", content: "Mark today's homework as done or not done for each present student." },
+      {
+        name: "description",
+        content: "Mark today's homework as done or not done for each present student.",
+      },
     ],
   }),
   component: VolunteerChecking,

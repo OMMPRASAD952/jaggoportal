@@ -30,7 +30,9 @@ export default function Admin2SchoolDayStatus() {
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
   const save = async (e) => {
     e.preventDefault();
@@ -52,24 +54,74 @@ export default function Admin2SchoolDayStatus() {
     }
   };
 
-  return <><PageHead title="School Day Status" subtitle={current ? `Operating mode for ${String(current.date)} (tomorrow)` : "Operating mode for tomorrow"} />
-    <form className="a2-panel" onSubmit={save}>
-      {loading && <p>Loading…</p>}
-      <div className="a2-field full"><span className="a2-label">Tomorrow's school day status</span><div className="a2-radio-row">{[["REGULAR_CLASS","Regular Class"],["PLAYING_DAY","Playing Day"],["HOLIDAY","Holiday"]].map(([value,label])=><label className="a2-radio" key={value}><input type="radio" name="mode" value={value} checked={mode===value} onChange={()=>{setMode(value);setSaved(false)}} /> {label}</label>)}</div></div>
+  return (
+    <>
+      <PageHead
+        title="School Day Status"
+        subtitle={
+          current
+            ? `Operating mode for ${String(current.date)} (tomorrow)`
+            : "Operating mode for tomorrow"
+        }
+      />
+      <form className="a2-panel" onSubmit={save}>
+        {loading && <p>Loading…</p>}
+        <div className="a2-field full">
+          <span className="a2-label">Tomorrow's school day status</span>
+          <div className="a2-radio-row">
+            {[
+              ["REGULAR_CLASS", "Regular Class"],
+              ["PLAYING_DAY", "Playing Day"],
+              ["HOLIDAY", "Holiday"],
+            ].map(([value, label]) => (
+              <label className="a2-radio" key={value}>
+                <input
+                  type="radio"
+                  name="mode"
+                  value={value}
+                  checked={mode === value}
+                  onChange={() => {
+                    setMode(value);
+                    setSaved(false);
+                  }}
+                />{" "}
+                {label}
+              </label>
+            ))}
+          </div>
+        </div>
 
-      {mode==="HOLIDAY" && <div className="a2-note"><strong>Holiday restrictions:</strong> On a holiday there is no student attendance, volunteer assignment, volunteer work, volunteer session, or homework. Admin2 management access stays available.</div>}
-      {mode==="PLAYING_DAY" && <div className="a2-note">Setting Playing Day emails every registered volunteer automatically (backend sends this on save).</div>}
+        {mode === "HOLIDAY" && (
+          <div className="a2-note">
+            <strong>Holiday restrictions:</strong> On a holiday there is no student attendance,
+            volunteer assignment, volunteer work, volunteer session, or homework. Admin2 management
+            access stays available.
+          </div>
+        )}
+        {mode === "PLAYING_DAY" && (
+          <div className="a2-note">
+            Setting Playing Day emails every registered volunteer automatically (backend sends this
+            on save).
+          </div>
+        )}
 
-      {error && <p className="a2-note">{error}</p>}
+        {error && <p className="a2-note">{error}</p>}
 
-      <button className="a2-button" type="submit" disabled={saving}>{saving ? "Saving…" : "Save Status"}</button>
-      {saved && <span className="a2-success" role="status">Status saved.</span>}
-      {emailResult && (
-        <p className="a2-note">
-          Playing Day emails: {emailResult.sent ?? emailResult.sent_count ?? "?"} sent
-          {emailResult.failed ? `, ${emailResult.failed} failed` : ""}.
-        </p>
-      )}
-    </form>
-  </>;
+        <button className="a2-button" type="submit" disabled={saving}>
+          {saving ? "Saving…" : "Save Status"}
+        </button>
+        {saved && (
+          <span className="a2-success" role="status">
+            Status saved.
+          </span>
+        )}
+        {emailResult && (
+          <p className="a2-note">
+            Playing Day emails: {emailResult.sent ?? emailResult.sent_count ?? "?"} sent
+            {emailResult.failed ? `, ${emailResult.failed} failed` : ""}.
+          </p>
+        )}
+      </form>
+    </>
+  );
 }

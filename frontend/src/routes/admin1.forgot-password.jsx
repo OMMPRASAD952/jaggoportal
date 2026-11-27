@@ -21,7 +21,13 @@ export const Route = createFileRoute("/admin1/forgot-password")({
       onSubmit={(values) => API.post("/auth/forgot-password/", { email: values.email })}
       successMessage="If that email is registered, a reset link is on its way."
       fields={[
-        { name: "email", label: "Admin 1 Email", type: "email", placeholder: "admin1@jaago.org", autoComplete: "email" },
+        {
+          name: "email",
+          label: "Admin 1 Email",
+          type: "email",
+          placeholder: "admin1@jaago.org",
+          autoComplete: "email",
+        },
       ]}
       links={[{ to: "/admin1/signin", label: "Back to Admin 1 sign in" }]}
     />

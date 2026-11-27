@@ -27,7 +27,9 @@ export default function Admin2Holidays() {
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
   const createHoliday = async (e) => {
     e.preventDefault();
@@ -44,7 +46,9 @@ export default function Admin2Holidays() {
       setName("");
     } catch (err) {
       const data = err?.response?.data;
-      setFormError(data?.date?.[0] || data?.name?.[0] || data?.detail || "Unable to create this holiday.");
+      setFormError(
+        data?.date?.[0] || data?.name?.[0] || data?.detail || "Unable to create this holiday.",
+      );
     } finally {
       setCreating(false);
     }
@@ -53,7 +57,9 @@ export default function Admin2Holidays() {
   const toggleActive = async (holiday) => {
     setSavingId(holiday.id);
     try {
-      const response = await API.patch(`/admin2/holidays/${holiday.id}/`, { is_active: !holiday.is_active });
+      const response = await API.patch(`/admin2/holidays/${holiday.id}/`, {
+        is_active: !holiday.is_active,
+      });
       setHolidays((prev) => prev.map((h) => (h.id === holiday.id ? response.data.holiday : h)));
     } catch (err) {
       setError(err?.response?.data?.detail || "Unable to update this holiday.");
@@ -71,11 +77,21 @@ export default function Admin2Holidays() {
         <form className="a2-form-grid" onSubmit={createHoliday}>
           <div className="a2-field">
             <label htmlFor="holiday-date">Date</label>
-            <input id="holiday-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <input
+              id="holiday-date"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
           </div>
           <div className="a2-field full">
             <label htmlFor="holiday-name">Name</label>
-            <input id="holiday-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Durga Puja" />
+            <input
+              id="holiday-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Durga Puja"
+            />
           </div>
           {formError && <p className="a2-note">{formError}</p>}
           <div>
@@ -92,13 +108,25 @@ export default function Admin2Holidays() {
         {!loading && !error && (
           <div className="a2-table-wrap">
             <table className="a2-table">
-              <thead><tr><th>Date</th><th>Name</th><th>Status</th><th>Added by</th><th></th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Name</th>
+                  <th>Status</th>
+                  <th>Added by</th>
+                  <th></th>
+                </tr>
+              </thead>
               <tbody>
                 {holidays.map((h) => (
                   <tr key={h.id}>
                     <td>{h.date}</td>
                     <td>{h.name}</td>
-                    <td><Badge tone={h.is_active ? "green" : "red"}>{h.is_active ? "Active" : "Inactive"}</Badge></td>
+                    <td>
+                      <Badge tone={h.is_active ? "green" : "red"}>
+                        {h.is_active ? "Active" : "Inactive"}
+                      </Badge>
+                    </td>
                     <td>{h.created_by_username || "—"}</td>
                     <td>
                       <button

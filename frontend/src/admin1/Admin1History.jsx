@@ -28,12 +28,15 @@ export default function Admin1History() {
           setHistory(historyRes.data.sessions || []);
         }
       } catch (err) {
-        if (!cancelled) setError(err?.response?.data?.error || "Unable to load attendance history.");
+        if (!cancelled)
+          setError(err?.response?.data?.error || "Unable to load attendance history.");
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const presentStudents = summary?.students?.filter((s) => s.status === "PRESENT").length ?? 0;
@@ -50,7 +53,9 @@ export default function Admin1History() {
           <h1 className="toolkit-title">Attendance History</h1>
         </div>
         <div className="toolkit-session">
-          <Link to="/admin1/attendance-dashboard" className="end-session-btn">Back to today</Link>
+          <Link to="/admin1/attendance-dashboard" className="end-session-btn">
+            Back to today
+          </Link>
         </div>
       </div>
 
@@ -59,7 +64,9 @@ export default function Admin1History() {
 
       {!loading && summary?.holiday ? (
         <div className="toolkit-panel">
-          <p>Today is a holiday — {summary.holiday.name} ({String(summary.holiday.date)}).</p>
+          <p>
+            Today is a holiday — {summary.holiday.name} ({String(summary.holiday.date)}).
+          </p>
         </div>
       ) : null}
 
@@ -70,8 +77,9 @@ export default function Admin1History() {
           </div>
           {summary?.session ? (
             <p style={{ padding: "0 4px" }}>
-              Session {summary.session.session_date} — {summary.session.is_active ? "active" : "closed"} ·{" "}
-              {presentStudents} student(s) present · {presentVolunteers} volunteer(s) present
+              Session {summary.session.session_date} —{" "}
+              {summary.session.is_active ? "active" : "closed"} · {presentStudents} student(s)
+              present · {presentVolunteers} volunteer(s) present
             </p>
           ) : (
             <p style={{ padding: "0 4px" }}>No attendance session has been started today yet.</p>
@@ -94,10 +102,14 @@ export default function Admin1History() {
                   <strong>{String(session.session_date)}</strong>
                   <span>
                     {session.started_at ? new Date(session.started_at).toLocaleTimeString() : "—"}
-                    {session.ended_at ? ` – ${new Date(session.ended_at).toLocaleTimeString()}` : ""}
+                    {session.ended_at
+                      ? ` – ${new Date(session.ended_at).toLocaleTimeString()}`
+                      : ""}
                   </span>
                 </div>
-                <span className={`source-pill ${session.is_active ? "source-assigned" : "source-special"}`}>
+                <span
+                  className={`source-pill ${session.is_active ? "source-assigned" : "source-special"}`}
+                >
                   {session.is_active ? "Active" : session.has_expired ? "Expired" : "Closed"}
                 </span>
               </div>

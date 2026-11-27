@@ -78,10 +78,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Jaago Teaching Portal" },
-      { name: "description", content: "Jaago learning, attendance, and volunteer management portal." },
+      {
+        name: "description",
+        content: "Jaago learning, attendance, and volunteer management portal.",
+      },
       { name: "author", content: "Jaago" },
       { property: "og:title", content: "Jaago Teaching Portal" },
-      { property: "og:description", content: "Jaago learning, attendance, and volunteer management portal." },
+      {
+        property: "og:description",
+        content: "Jaago learning, attendance, and volunteer management portal.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

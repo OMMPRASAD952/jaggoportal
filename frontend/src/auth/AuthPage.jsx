@@ -1,27 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, Home, KeyRound, Lock, ShieldCheck, Sparkles, User } from "lucide-react";
 import API, { loginDemo } from "../services/api";
+import JaagoBg from "../admin2/JaagoBg";
 import "../signup/signup.css";
 import "./auth.css";
 
 /**
  * Shared sign-in / forgot-password / reset-password screen.
- * Styled to match the Jaago signup pages (cream background, spinning motifs, watermark).
- *
- * `onSubmit(values)` performs the real API call for this specific screen — kept
- * generic here because the backend does not use one shared login/reset contract
- * per role (see the exported helpers in this file for the real ones):
- *
- *   - Volunteers sign in via POST /teachers/login/  { user_id, password }
- *   - Admin 1 / Admin 2 both sign in via the ONE common POST /auth/login/
- *     { username, password } and are told apart by response.profile.role —
- *     there is no separate "admin1 login" / "admin2 login" backend route.
- *   - Every "forgot password" screen uses POST /auth/forgot-password/ { email }
- *   - Every "reset password" screen uses
- *     POST /auth/reset-password/<uid>/<token>/ { new_password, confirm_password }
- *
- * - `disabled`: renders the form read-only (e.g. reset link missing its token).
- * - If the fields include `confirm_password`, password match + min length are checked client-side.
+ * Styled in the premium Jaago Forest Green, Warm Ivory, and Soft Gold identity.
  */
 export default function AuthPage({
   title,
@@ -81,9 +68,7 @@ export default function AuthPage({
       if (serverDetail) {
         setError(serverDetail);
       } else {
-        setError(
-          "Unable to reach the server. Please check your connection and try again.",
-        );
+        setError("Unable to reach the server. Please check your connection and try again.");
       }
       if (err?.response?.data?.access_request_allowed) {
         setShowRequestAccess(true);
@@ -104,8 +89,7 @@ export default function AuthPage({
       setError(
         err?.response?.status === 404
           ? "Demo mode is not enabled on this server."
-          : err?.response?.data?.detail ||
-              "Unable to start demo mode. Please try again.",
+          : err?.response?.data?.detail || "Unable to start demo mode. Please try again.",
       );
     } finally {
       setSubmitting(false);
@@ -114,14 +98,29 @@ export default function AuthPage({
 
   return (
     <div className="signup-page jaago-page auth-page">
-      <img className="jaago-ornament jaago-ornament-gold" src="/jaago-bg-gold-motif.png" alt="" />
-      <img className="jaago-ornament jaago-ornament-violet" src="/jaago-bg-violet-motif.png" alt="" />
-      <img className="jaago-watermark" src="/jaago-bg-watermark.png" alt="" />
+      <JaagoBg />
 
-      <div className="signup-card auth-card">
-        <div className="signup-header">
-          <h1>{title}</h1>
-          <p>{subtitle}</p>
+      <div className="signup-card auth-card" style={{ maxWidth: 480 }}>
+        {/* Back to Home Header */}
+        <div className="mb-5 flex items-center justify-between border-b border-[#e3d9c7] pb-3">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f4d33] transition-colors hover:text-[#176846]"
+          >
+            <Home className="h-3.5 w-3.5" /> Back to Home
+          </Link>
+          <div className="flex items-center gap-1 rounded-full bg-[#fbf9f4] px-2.5 py-0.5 text-xs font-bold text-[#596a60] border border-[#e3d9c7]">
+            <Lock className="h-3 w-3 text-[#d4a338]" /> Secure Access
+          </div>
+        </div>
+
+        {/* Title & Subtitle */}
+        <div className="signup-header text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#edfbf3] text-[#0f4d33] border border-[#bcf0da]">
+            <KeyRound className="h-6 w-6" />
+          </div>
+          <h1 className="font-serif text-2xl font-bold text-[#1b2d24]">{title}</h1>
+          <p className="mt-1 text-xs text-[#596a60]">{subtitle}</p>
         </div>
 
         <form className="signup-form" onSubmit={handleSubmit}>
@@ -142,38 +141,46 @@ export default function AuthPage({
             </div>
           ))}
 
-          {error ? <p className="auth-message auth-error">{error}</p> : null}
-          {showRequestAccess ? (
-            <p className="auth-message">
-              <Link to="/volunteer/request-access">Request access from Admin 2 →</Link>
+          {error && <p className="auth-message auth-error">{error}</p>}
+          {showRequestAccess && (
+            <p className="auth-message text-center">
+              <Link to="/volunteer/request-access" className="font-bold text-[#0f4d33] underline">
+                Request access from Admin 2 →
+              </Link>
             </p>
-          ) : null}
-          {status ? <p className="auth-message auth-success">{status}</p> : null}
+          )}
+          {status && <p className="auth-message auth-success">{status}</p>}
 
-          <button className="signup-button" type="submit" disabled={submitting || disabled}>
+          <button
+            className="signup-button text-sm font-bold shadow-xs"
+            type="submit"
+            disabled={submitting || disabled}
+          >
             {submitting ? "Please wait…" : submitLabel}
           </button>
 
-          {demoRole && redirectTo ? (
+          {demoRole && redirectTo && (
             <button
-              className="signup-button"
+              className="auth-test-button flex items-center justify-center gap-2"
               type="button"
               onClick={handleDemo}
               disabled={submitting}
-              style={{ background: "transparent", color: "inherit", border: "2px dashed currentColor" }}
             >
-              TRY DEMO MODE
+              <Sparkles className="h-4 w-4 text-[#d4a338]" />
+              TRY ONE-CLICK DEMO ({demoRole})
             </button>
-          ) : null}
+          )}
         </form>
 
-        <div className="auth-links">
+        <div className="auth-links mt-6 border-t border-[#e3d9c7] pt-4">
           {links.map((link) => (
-            <Link key={link.to} to={link.to}>
+            <Link key={link.to} to={link.to} className="text-xs font-semibold">
               {link.label}
             </Link>
           ))}
-          <Link to="/">Back to home</Link>
+          <Link to="/" className="text-xs font-semibold text-[#596a60]">
+            Back to Home
+          </Link>
         </div>
       </div>
     </div>

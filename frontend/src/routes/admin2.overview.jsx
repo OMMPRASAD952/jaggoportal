@@ -5,9 +5,15 @@ export const Route = createFileRoute("/admin2/overview")({
   head: () => ({
     meta: [
       { title: "Admin 2 Overview — Jaago" },
-      { name: "description", content: "Jaago Admin 2 overview of registered students and volunteers." },
+      {
+        name: "description",
+        content: "Jaago Admin 2 overview of registered students and volunteers.",
+      },
       { property: "og:title", content: "Admin 2 Overview — Jaago" },
-      { property: "og:description", content: "Jaago Admin 2 overview of registered students and volunteers." },
+      {
+        property: "og:description",
+        content: "Jaago Admin 2 overview of registered students and volunteers.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

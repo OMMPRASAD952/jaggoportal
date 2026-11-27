@@ -19,26 +19,45 @@ export function Admin2Caution() {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
     <>
       <PageHead title="Caution" subtitle="Consecutive assigned absences only" />
-      <div className="a2-note"><strong>Caution rule:</strong> Only assigned volunteer absences contribute to the 3-consecutive-absence caution. Special Added and Playing Day absences are excluded.</div>
+      <div className="a2-note">
+        <strong>Caution rule:</strong> Only assigned volunteer absences contribute to the
+        3-consecutive-absence caution. Special Added and Playing Day absences are excluded.
+      </div>
       <section className="a2-panel">
         {loading && <p>Loading…</p>}
         {error && <p className="a2-note">{error}</p>}
         {!loading && !error && (
           <div className="a2-table-wrap">
             <table className="a2-table">
-              <thead><tr><th>Volunteer</th><th>Consecutive Assigned Absences</th><th>Status</th><th>Caution Date</th><th>Note</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Volunteer</th>
+                  <th>Consecutive Assigned Absences</th>
+                  <th>Status</th>
+                  <th>Caution Date</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
               <tbody>
                 {cautions.map((c) => (
                   <tr key={c.id}>
-                    <td><strong>{c.volunteer_name}</strong><br /><small>{c.volunteer_user_id}</small></td>
+                    <td>
+                      <strong>{c.volunteer_name}</strong>
+                      <br />
+                      <small>{c.volunteer_user_id}</small>
+                    </td>
                     <td>{c.absence_streak}</td>
-                    <td><Badge tone={c.absence_streak >= 3 ? "red" : "gold"}>{c.status}</Badge></td>
+                    <td>
+                      <Badge tone={c.absence_streak >= 3 ? "red" : "gold"}>{c.status}</Badge>
+                    </td>
                     <td>{c.caution_date}</td>
                     <td>{c.note || "—"}</td>
                   </tr>
@@ -72,7 +91,9 @@ export function Admin2AccessRequests() {
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
   const decide = async (id, decision) => {
     setBusyId(id);
@@ -95,17 +116,38 @@ export function Admin2AccessRequests() {
         {!loading && !error && (
           <div className="a2-table-wrap">
             <table className="a2-table">
-              <thead><tr><th>Volunteer</th><th>Requested</th><th>Message</th><th>Action</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Volunteer</th>
+                  <th>Requested</th>
+                  <th>Message</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
               <tbody>
                 {requests.map((r) => (
                   <tr key={r.id}>
-                    <td>{r.volunteer_name} ({r.volunteer_user_id})</td>
+                    <td>
+                      {r.volunteer_name} ({r.volunteer_user_id})
+                    </td>
                     <td>{r.requested_at ? String(r.requested_at).slice(0, 10) : "—"}</td>
                     <td>{r.message || "—"}</td>
                     <td>
                       <div className="a2-actions">
-                        <button className="a2-button small" disabled={busyId === r.id} onClick={() => decide(r.id, "APPROVED")}>Approve</button>
-                        <button className="a2-button small danger" disabled={busyId === r.id} onClick={() => decide(r.id, "DENIED")}>Deny</button>
+                        <button
+                          className="a2-button small"
+                          disabled={busyId === r.id}
+                          onClick={() => decide(r.id, "APPROVED")}
+                        >
+                          Approve
+                        </button>
+                        <button
+                          className="a2-button small danger"
+                          disabled={busyId === r.id}
+                          onClick={() => decide(r.id, "DENIED")}
+                        >
+                          Deny
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -139,64 +181,69 @@ export function Admin2Assignments() {
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
   const retry = async (id) => {
     setRetryingId(id);
     setError("");
 
     try {
-        const response = await API.post(
-            `/admin2/assignments/${id}/retry-email/`
-        );
+      const response = await API.post(`/admin2/assignments/${id}/retry-email/`);
 
-        console.log("RETRY EMAIL RESPONSE:", response.data);
+      console.log("RETRY EMAIL RESPONSE:", response.data);
 
-        const updatedAssignment = response.data?.assignment;
+      const updatedAssignment = response.data?.assignment;
 
-        if (updatedAssignment) {
-            setRows((items) =>
-                items.map((item) =>
-                    item.id === id ? updatedAssignment : item
-                )
-            );
-        } else {
-            await load();
-        }
-
-    } catch (err) {
-        console.error("========== EMAIL RETRY FAILED ==========");
-        console.error("HTTP STATUS:", err.response?.status);
-        console.error("BACKEND RESPONSE:", err.response?.data);
-        console.error("ERROR MESSAGE:", err.message);
-        console.error("========================================");
-
-        const backendError =
-            err.response?.data?.error ||
-            err.response?.data?.detail ||
-            "Unable to retry this email.";
-
-        setError(backendError);
-
-        alert(backendError);
-
+      if (updatedAssignment) {
+        setRows((items) => items.map((item) => (item.id === id ? updatedAssignment : item)));
+      } else {
         await load();
+      }
+    } catch (err) {
+      console.error("========== EMAIL RETRY FAILED ==========");
+      console.error("HTTP STATUS:", err.response?.status);
+      console.error("BACKEND RESPONSE:", err.response?.data);
+      console.error("ERROR MESSAGE:", err.message);
+      console.error("========================================");
 
+      const backendError =
+        err.response?.data?.error || err.response?.data?.detail || "Unable to retry this email.";
+
+      setError(backendError);
+
+      alert(backendError);
+
+      await load();
     } finally {
-        setRetryingId(null);
+      setRetryingId(null);
     }
-};
+  };
 
   return (
     <>
-      <PageHead title="Assignment History" subtitle="Everything Admin 2 has assigned — volunteer instructions, email delivery and work sessions" />
+      <PageHead
+        title="Assignment History"
+        subtitle="Everything Admin 2 has assigned — volunteer instructions, email delivery and work sessions"
+      />
       <section className="a2-panel">
         {loading && <p>Loading…</p>}
         {error && <p className="a2-note">{error}</p>}
         {!loading && (
           <div className="a2-table-wrap">
             <table className="a2-table">
-              <thead><tr><th>Date</th><th>Volunteer</th><th>Class</th><th>Subject</th><th>Task</th><th>Instruction</th><th>Email Status</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Volunteer</th>
+                  <th>Class</th>
+                  <th>Subject</th>
+                  <th>Task</th>
+                  <th>Instruction</th>
+                  <th>Email Status</th>
+                </tr>
+              </thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
@@ -210,20 +257,43 @@ export function Admin2Assignments() {
                       {r.attachment && (
                         <>
                           {" "}
-                          <a href={getMediaUrl(r.attachment)} target="_blank" rel="noreferrer">📎 module</a>
+                          <a href={getMediaUrl(r.attachment)} target="_blank" rel="noreferrer">
+                            📎 module
+                          </a>
                         </>
                       )}
                       {r.homework_attachment && (
                         <>
                           {" "}
-                          <a href={getMediaUrl(r.homework_attachment)} target="_blank" rel="noreferrer">📎 homework</a>
+                          <a
+                            href={getMediaUrl(r.homework_attachment)}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            📎 homework
+                          </a>
                         </>
                       )}
                     </td>
                     <td>
-                      <Badge tone={r.email_status === "SENT" ? "green" : r.email_status === "FAILED" ? "red" : ""}>{r.email_status}</Badge>
+                      <Badge
+                        tone={
+                          r.email_status === "SENT"
+                            ? "green"
+                            : r.email_status === "FAILED"
+                              ? "red"
+                              : ""
+                        }
+                      >
+                        {r.email_status}
+                      </Badge>
                       {r.email_status === "FAILED" && (
-                        <button className="a2-button small danger" style={{ marginTop: 7 }} disabled={retryingId === r.id} onClick={() => retry(r.id)}>
+                        <button
+                          className="a2-button small danger"
+                          style={{ marginTop: 7 }}
+                          disabled={retryingId === r.id}
+                          onClick={() => retry(r.id)}
+                        >
                           {retryingId === r.id ? "Retrying…" : "Retry Email"}
                         </button>
                       )}
@@ -257,12 +327,15 @@ export function Admin2DailyPNG() {
           setTodayInfo(response.data);
         }
       } catch (err) {
-        if (!cancelled) setError(err?.response?.data?.detail || "Unable to load today's assignments.");
+        if (!cancelled)
+          setError(err?.response?.data?.detail || "Unable to load today's assignments.");
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const downloadBlob = async (path, filename) => {
@@ -286,12 +359,27 @@ export function Admin2DailyPNG() {
 
   return (
     <>
-      <PageHead title="Daily PNG" subtitle="All volunteers assigned for today — class, name, subject, role" />
+      <PageHead
+        title="Daily PNG"
+        subtitle="All volunteers assigned for today — class, name, subject, role"
+      />
       <div className="a2-png-controls">
-        <button className="a2-button secondary" disabled={downloading} onClick={() => downloadBlob("/admin2/assignments/export-excel/?all=true", "jaago-assignments-all.xlsx")}>
+        <button
+          className="a2-button secondary"
+          disabled={downloading}
+          onClick={() =>
+            downloadBlob("/admin2/assignments/export-excel/?all=true", "jaago-assignments-all.xlsx")
+          }
+        >
           Export to Excel
         </button>
-        <button className="a2-button" disabled={downloading} onClick={() => downloadBlob("/admin2/assignments/export-png/", `jaago-daily-${dateLabel}.png`)}>
+        <button
+          className="a2-button"
+          disabled={downloading}
+          onClick={() =>
+            downloadBlob("/admin2/assignments/export-png/", `jaago-daily-${dateLabel}.png`)
+          }
+        >
           Download PNG
         </button>
       </div>
@@ -300,13 +388,27 @@ export function Admin2DailyPNG() {
       {!loading && (
         <section className="a2-png-card">
           <h2>JAAGO — DAILY SCHOOL RECORD</h2>
-          <p style={{ marginTop: 0, color: "var(--a2-muted)" }}>{dateLabel} · {todayRows.length} volunteer(s) assigned</p>
+          <p style={{ marginTop: 0, color: "var(--a2-muted)" }}>
+            {dateLabel} · {todayRows.length} volunteer(s) assigned
+          </p>
           <div className="a2-table-wrap">
             <table className="a2-table">
-              <thead><tr><th>Class</th><th>Volunteer</th><th>Subject</th><th>Task</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Volunteer</th>
+                  <th>Subject</th>
+                  <th>Task</th>
+                </tr>
+              </thead>
               <tbody>
                 {todayRows.map((r) => (
-                  <tr key={r.id}><td>{r.assigned_class_display}</td><td>{r.volunteer_name}</td><td>{r.volunteer_subject}</td><td>{r.task_display}</td></tr>
+                  <tr key={r.id}>
+                    <td>{r.assigned_class_display}</td>
+                    <td>{r.volunteer_name}</td>
+                    <td>{r.volunteer_subject}</td>
+                    <td>{r.task_display}</td>
+                  </tr>
                 ))}
               </tbody>
             </table>

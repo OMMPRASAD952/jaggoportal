@@ -21,7 +21,9 @@ export default function Admin2Overview() {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const toggle = (card) => setOpen((current) => (current === card ? null : card));
@@ -37,40 +39,90 @@ export default function Admin2Overview() {
 
   return (
     <>
-      <PageHead title="Admin 2 Overview" subtitle="Registered students and volunteers at a glance" />
+      <PageHead
+        title="Admin 2 Overview"
+        subtitle="Registered students and volunteers at a glance"
+      />
 
       <div className="a2-flashcards">
-        <button type="button" className={`a2-flashcard green ${open === "students" ? "active" : ""}`} onClick={() => toggle("students")}>
+        <button
+          type="button"
+          className={`a2-flashcard green ${open === "students" ? "active" : ""}`}
+          onClick={() => toggle("students")}
+        >
           <span className="a2-flash-icon">🎓</span>
-          <div className="a2-flash-text"><h3>Students</h3><p><strong>{studentsRegistered}</strong> registered</p></div>
+          <div className="a2-flash-text">
+            <h3>Students</h3>
+            <p>
+              <strong>{studentsRegistered}</strong> registered
+            </p>
+          </div>
         </button>
 
-        <button type="button" className={`a2-flashcard gold ${open === "volunteers" ? "active" : ""}`} onClick={() => toggle("volunteers")}>
+        <button
+          type="button"
+          className={`a2-flashcard gold ${open === "volunteers" ? "active" : ""}`}
+          onClick={() => toggle("volunteers")}
+        >
           <span className="a2-flash-icon">🧑‍🏫</span>
-          <div className="a2-flash-text"><h3>Volunteers</h3><p><strong>{volunteersRegistered}</strong> registered</p></div>
+          <div className="a2-flash-text">
+            <h3>Volunteers</h3>
+            <p>
+              <strong>{volunteersRegistered}</strong> registered
+            </p>
+          </div>
         </button>
       </div>
 
       {open === "students" && (
         <section className="a2-panel a2-overview-panel">
-          <div className="a2-overview-head"><h3>Students Overview</h3><button type="button" className="a2-overview-close" onClick={() => setOpen(null)}>×</button></div>
-          <div className="a2-overview-stats">
-            <div className="a2-stat"><strong>{studentsRegistered}</strong><span>Registered</span></div>
-            <div className="a2-stat"><strong className="a2-green-num">{presentToday}</strong><span>Present Today</span></div>
-            <div className="a2-stat"><strong className="a2-red-num">{absentToday}</strong><span>Absent Today</span></div>
+          <div className="a2-overview-head">
+            <h3>Students Overview</h3>
+            <button type="button" className="a2-overview-close" onClick={() => setOpen(null)}>
+              ×
+            </button>
           </div>
-          <Link to="/admin2/students" className="a2-button small">View Full →</Link>
+          <div className="a2-overview-stats">
+            <div className="a2-stat">
+              <strong>{studentsRegistered}</strong>
+              <span>Registered</span>
+            </div>
+            <div className="a2-stat">
+              <strong className="a2-green-num">{presentToday}</strong>
+              <span>Present Today</span>
+            </div>
+            <div className="a2-stat">
+              <strong className="a2-red-num">{absentToday}</strong>
+              <span>Absent Today</span>
+            </div>
+          </div>
+          <Link to="/admin2/students" className="a2-button small">
+            View Full →
+          </Link>
         </section>
       )}
 
       {open === "volunteers" && (
         <section className="a2-panel a2-overview-panel">
-          <div className="a2-overview-head"><h3>Volunteers Overview</h3><button type="button" className="a2-overview-close" onClick={() => setOpen(null)}>×</button></div>
-          <div className="a2-overview-stats">
-            <div className="a2-stat"><strong>{volunteersRegistered}</strong><span>Registered</span></div>
-            <div className="a2-stat"><strong className="a2-green-num">{assignedToday}</strong><span>Assigned Today</span></div>
+          <div className="a2-overview-head">
+            <h3>Volunteers Overview</h3>
+            <button type="button" className="a2-overview-close" onClick={() => setOpen(null)}>
+              ×
+            </button>
           </div>
-          <Link to="/admin2/volunteers" className="a2-button small">View Full →</Link>
+          <div className="a2-overview-stats">
+            <div className="a2-stat">
+              <strong>{volunteersRegistered}</strong>
+              <span>Registered</span>
+            </div>
+            <div className="a2-stat">
+              <strong className="a2-green-num">{assignedToday}</strong>
+              <span>Assigned Today</span>
+            </div>
+          </div>
+          <Link to="/admin2/volunteers" className="a2-button small">
+            View Full →
+          </Link>
         </section>
       )}
     </>

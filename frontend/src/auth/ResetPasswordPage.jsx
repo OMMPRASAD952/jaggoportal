@@ -10,14 +10,7 @@ import API from "../services/api";
  * POST /auth/reset-password/<uid>/<token>/ endpoint — the ONE reset-confirm
  * endpoint this backend has; it isn't split per role.
  */
-export default function ResetPasswordPage({
-  title,
-  uid,
-  token,
-  signinTo,
-  signinLabel,
-  requestTo,
-}) {
+export default function ResetPasswordPage({ title, uid, token, signinTo, signinLabel, requestTo }) {
   const missingToken = !uid || !token;
   return (
     <AuthPage
@@ -37,11 +30,25 @@ export default function ResetPasswordPage({
         })
       }
       fields={[
-        { name: "new_password", label: "New Password", type: "password", autoComplete: "new-password", placeholder: "At least 8 characters" },
-        { name: "confirm_password", label: "Confirm New Password", type: "password", autoComplete: "new-password", placeholder: "Repeat the new password" },
+        {
+          name: "new_password",
+          label: "New Password",
+          type: "password",
+          autoComplete: "new-password",
+          placeholder: "At least 8 characters",
+        },
+        {
+          name: "confirm_password",
+          label: "Confirm New Password",
+          type: "password",
+          autoComplete: "new-password",
+          placeholder: "Repeat the new password",
+        },
       ]}
       links={[
-        ...(missingToken && requestTo ? [{ to: requestTo, label: "Request a new reset link" }] : []),
+        ...(missingToken && requestTo
+          ? [{ to: requestTo, label: "Request a new reset link" }]
+          : []),
         ...(signinTo ? [{ to: signinTo, label: signinLabel }] : []),
       ]}
     />

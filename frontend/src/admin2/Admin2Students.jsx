@@ -26,7 +26,9 @@ export default function Admin2Students() {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const togglePresentOnly = async () => {
@@ -52,10 +54,12 @@ export default function Admin2Students() {
     [students],
   );
 
-  const shown = students.filter((s) =>
-    `${s.roll_no} ${s.name}`.toLowerCase().includes(search.toLowerCase())
-    && (className === "All" || s.student_class === className)
-    && (!presentOnly || (presentIds && presentIds.has(s.id))));
+  const shown = students.filter(
+    (s) =>
+      `${s.roll_no} ${s.name}`.toLowerCase().includes(search.toLowerCase()) &&
+      (className === "All" || s.student_class === className) &&
+      (!presentOnly || (presentIds && presentIds.has(s.id))),
+  );
 
   return (
     <>
@@ -75,7 +79,9 @@ export default function Admin2Students() {
           >
             <option value="All">All Classes</option>
             {classOptions.map((option) => (
-              <option key={option} value={option}>{option}</option>
+              <option key={option} value={option}>
+                {option}
+              </option>
             ))}
           </select>
           <button
@@ -88,7 +94,9 @@ export default function Admin2Students() {
           </button>
         </div>
         {presentOnly && presentDate ? (
-          <p className="a2-note" style={{ marginTop: 0 }}>Showing students marked present on {String(presentDate)}.</p>
+          <p className="a2-note" style={{ marginTop: 0 }}>
+            Showing students marked present on {String(presentDate)}.
+          </p>
         ) : null}
         {loading && <p>Loading…</p>}
         {error && <p className="a2-note">{error}</p>}
@@ -97,14 +105,26 @@ export default function Admin2Students() {
             <table className="a2-table">
               <thead>
                 <tr>
-                  <th>Roll No</th><th>Name</th><th>Class</th><th>School</th><th>Registered</th>
+                  <th>Roll No</th>
+                  <th>Name</th>
+                  <th>Class</th>
+                  <th>School</th>
+                  <th>Registered</th>
                 </tr>
               </thead>
               <tbody>
                 {shown.map((s) => (
                   <tr className="clickable" key={s.id}>
-                    <td><Link className="a2-link" to={`/admin2/students/${s.id}`}>{s.roll_no}</Link></td>
-                    <td><Link className="a2-link" to={`/admin2/students/${s.id}`}>{s.name}</Link></td>
+                    <td>
+                      <Link className="a2-link" to={`/admin2/students/${s.id}`}>
+                        {s.roll_no}
+                      </Link>
+                    </td>
+                    <td>
+                      <Link className="a2-link" to={`/admin2/students/${s.id}`}>
+                        {s.name}
+                      </Link>
+                    </td>
                     <td>{s.student_class}</td>
                     <td>{s.school_name}</td>
                     <td>{s.created_at ? String(s.created_at).slice(0, 10) : "—"}</td>
@@ -114,7 +134,9 @@ export default function Admin2Students() {
             </table>
           </div>
         )}
-        {!loading && !error && !shown.length && <div className="a2-empty">No students match these filters.</div>}
+        {!loading && !error && !shown.length && (
+          <div className="a2-empty">No students match these filters.</div>
+        )}
       </section>
     </>
   );
