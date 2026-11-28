@@ -46,15 +46,31 @@ export default function Admin2Dashboard() {
   return (
     <>
       {dayStatus && dayStatus.status && dayStatus.status !== "REGULAR_CLASS" && (
-        <section className="a2-holiday" aria-label="School day status">
-          <h2>{dayStatus.status === "HOLIDAY" ? "🏖 SCHOOL HOLIDAY" : "🏏 PLAYING DAY"}</h2>
+        <section
+          className={`a2-holiday ${dayStatus.status === "PLAYING_DAY" ? "playing-day" : ""}`}
+          aria-label="School day status"
+        >
+          <h2>
+            {dayStatus.status === "HOLIDAY"
+              ? "🏖 SCHOOL HOLIDAY"
+              : "🏏 PLAYING DAY — Sports & Activities"}
+          </h2>
           <p>
             <strong>{String(dayStatus.date)}</strong>
           </p>
-          <p>
-            Attendance, assignments, volunteer sessions, volunteer work, and homework are paused
-            today. Management remains available.
-          </p>
+          {dayStatus.status === "PLAYING_DAY" ? (
+            <p>
+              Sports and recreational activities are scheduled for today. Student attendance is
+              permitted, and active registered volunteers are eligible for attendance (+10 XP).
+              Regular classroom teaching and homework checking assignments are paused. Admin 2
+              management operations remain fully accessible.
+            </p>
+          ) : (
+            <p>
+              School is closed today. Attendance sessions, volunteer duty assignments, and homework
+              checking are unavailable. Admin 2 management operations remain fully accessible.
+            </p>
+          )}
         </section>
       )}
       <PageHead

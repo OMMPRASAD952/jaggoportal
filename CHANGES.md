@@ -13,7 +13,7 @@ Each change has a stable ID and a status of Planned, In progress, Done, or Block
 | CHG-001 | Landing page header section | modify | Done | Low | Frontend |
 | CHG-002 | Landing page About Us and Meet our Developers | feature | Done | Medium | Frontend |
 | CHG-003 | Student registration class groups | modify | Planned | High | Both |
-| CHG-004 | Admin 2 day status: Holiday and Playing Day | feature | Planned | High | Both |
+| CHG-004 | Admin 2 day status: Holiday and Playing Day | feature | In progress | High | Both |
 | CHG-005 | Student homework verification and +10 XP | modify | Planned | Medium | Both |
 | CHG-006 | Block removed students from re-registering | feature | Planned | High | Both |
 | CHG-007 | Assignment emails with attached modules | feature | Planned | Medium | Both |
@@ -138,8 +138,16 @@ Each change has a stable ID and a status of Planned, In progress, Done, or Block
 - **Rollback:** Apply the migration’s reverse mapping, revert model/frontend mapping and labels, and deploy the prior code. Take a database backup before migration; reverse data migration must restore old group semantics.
 
 ## CHG-004: Admin 2 day status: Holiday and Playing Day
-- **Status:** Planned
+- **Status:** In progress
 - **Type:** feature
+- **Implementation Status (Frontend Completed, Backend Limitations Documented):**
+  - Built an interactive, month-by-month holiday calendar in `frontend/src/admin2/Admin2Holidays.jsx` with month navigation, today shortcut, active vs. inactive indicators, and date selection pre-filling the Add Holiday form.
+  - Implemented dual-scope workflow in `frontend/src/admin2/Admin2SchoolDayStatus.jsx` supporting Today's Status (`?scope=today`) and Tomorrow's Planning (`?scope=tomorrow`). Added real-time cross-referencing against the official School Holiday calendar, explicit operational explanations for Regular Class, Playing Day, and Holiday, and an interactive confirmation step before saving Playing Day (email dispatch warning) or Holiday.
+  - Enhanced `frontend/src/admin2/Admin2Dashboard.jsx` day status banner to accurately explain Playing Day (student attendance permitted, active volunteers eligible for attendance) versus Holiday (school closed, attendance paused).
+  - Preserved all existing API payloads and endpoints (`/api/admin2/daily-status/`, `/api/admin2/holidays/`, `/api/admin2/dashboard/`).
+  - **Remaining Backend Limitations:**
+    1. Automatic synchronization between `DailySchoolStatus(status="HOLIDAY")` and `attendance.Holiday` is not supported on the backend without service/model hooks; they remain separate records.
+    2. Setting `DailySchoolStatus` for arbitrary dates beyond today and tomorrow is not supported by backend `DailySchoolStatusView._target_date`.
 - **Description:** Complete a consistent Admin 2 calendar and day-status workflow for Holiday and Playing Day. Significant backend support already exists: holidays are date-specific records, and `DailySchoolStatus` supports HOLIDAY, PLAYING_DAY, and REGULAR_CLASS for today/tomorrow; however the frontend only has a single-date form/table and a today/tomorrow radio page, and the two holiday/status sources are not consistently enforced by all flows.
 - **Current behavior/structure:** `attendance.Holiday` has a unique date, name, active flag, creator, and timestamps; Admin 2 can create/list and activate/deactivate it at `/api/admin2/holidays/`. `admin2.DailySchoolStatus` stores one status per date, but `DailySchoolStatusView` reads/writes only today or tomorrow. `Admin2Holidays.jsx` uses a date input and table, not a calendar. `Admin2SchoolDayStatus.jsx` sets tomorrow’s status. Assignment validation requires tomorrow to be REGULAR_CLASS. Attendance endpoints check `Holiday.is_holiday()`; playing-day volunteer attendance is populated automatically from active volunteers, while student attendance can still be taken. Volunteer checking is blocked unless the day is regular class. `VolunteerDashboardView` returns school status and assignment, but no dedicated student dashboard or student day view was found.
 - **Target behavior/structure:** Give Admin 2 a calendar view to add/review holidays and set or see day status. Holiday blocks student attendance, volunteer assignment/work, and homework; Playing Day creates no volunteer assignments, permits student attendance for students who attend, and does not imply ordinary teaching/checking work. Show volunteers the day status and no-assignment message; student-facing status display is not present and needs product direction. Make one authoritative status decision per date and ensure the holiday model and daily status cannot disagree silently.
@@ -368,3 +376,4 @@ Each change has a stable ID and a status of Planned, In progress, Done, or Block
 |---|---|---|---|
 | 2026-11-28 | CHG-001 | Reordered landing page so Jaago Teaching Portal intro and 4 access cards are immediately below site header, followed by About Us (#about) and Meet our Developers (#developers). Verified routes, navigation, and build. | Frontend Engineer |
 | 2026-11-28 | CHG-002 | Polished About Us and Meet Our Developers sections on homepage, preserving verified developer names, roles, bios, and LinkedIn links with enhanced accessibility, responsive layouts, and design tokens. | Frontend Engineer |
+| 2026-11-28 | CHG-004 | Implemented interactive holiday calendar in Admin2Holidays, dual today/tomorrow day status planning in Admin2SchoolDayStatus with holiday cross-referencing and email dispatch confirmations, and refined dashboard banners in Admin2Dashboard. Documented backend synchronization and arbitrary date limitations. | Frontend Engineer |
