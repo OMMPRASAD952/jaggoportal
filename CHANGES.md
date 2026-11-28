@@ -11,7 +11,7 @@ Each change has a stable ID and a status of Planned, In progress, Done, or Block
 | ID | Title | Type | Status | Risk | Area |
 |---|---|---|---|---|---|
 | CHG-001 | Landing page header section | modify | Done | Low | Frontend |
-| CHG-002 | Landing page About Us and Meet our Developers | feature | Planned | Medium | Frontend |
+| CHG-002 | Landing page About Us and Meet our Developers | feature | Done | Medium | Frontend |
 | CHG-003 | Student registration class groups | modify | Planned | High | Both |
 | CHG-004 | Admin 2 day status: Holiday and Playing Day | feature | Planned | High | Both |
 | CHG-005 | Student homework verification and +10 XP | modify | Planned | Medium | Both |
@@ -61,7 +61,7 @@ Each change has a stable ID and a status of Planned, In progress, Done, or Block
 - **Rollback:** Restore the original JSX section order and corresponding CSS spacing changes.
 
 ## CHG-002: Landing page About Us and Meet our Developers
-- **Status:** Planned
+- **Status:** Done
 - **Type:** feature
 - **Description:** Place About Us and Meet our Developers below the access cards, retaining Jaago’s current visual system. The page already has both sections and three developer cards, so the primary work is positioning and validating the content rather than introducing a second copy. Use explicit placeholders for unapproved developer information until the listed content is confirmed.
 - **Current behavior/structure:** `frontend/src/routes/index.tsx` contains an About Us paragraph and a “Meet the Developers” section with three hard-coded names, roles, biographies, initials, and LinkedIn links. The cards use initials rather than photos; no image/photo fields are present in the data. `frontend/src/styles.css` contains `.portal-about`, `.portal-developers`, `.developer-card` and responsive styling. `frontend/src/routes/toolkit.tsx` renders a standalone iframe at `/toolkit/index.html`; it is not shown as a shared homepage component.
@@ -367,3 +367,4 @@ Each change has a stable ID and a status of Planned, In progress, Done, or Block
 | Date | Change ID | What was done | Done by |
 |---|---|---|---|
 | 2026-11-28 | CHG-001 | Reordered landing page so Jaago Teaching Portal intro and 4 access cards are immediately below site header, followed by About Us (#about) and Meet our Developers (#developers). Verified routes, navigation, and build. | Frontend Engineer |
+| 2026-11-28 | CHG-002 | Polished About Us and Meet Our Developers sections on homepage, preserving verified developer names, roles, bios, and LinkedIn links with enhanced accessibility, responsive layouts, and design tokens. | Frontend Engineer |

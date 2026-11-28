@@ -522,75 +522,97 @@ function HomePage() {
             ═══════════════════════════════════════════════════ */}
         <section
           id="about"
-          className="portal-about scroll-mt-24 py-12 sm:py-16 lg:py-20"
+          className="portal-about scroll-mt-24 py-14 sm:py-20 lg:py-24"
           aria-labelledby="about-heading"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="jaago-section-animate overflow-hidden rounded-2xl border border-[oklch(0.89_0.022_85)] bg-white/95 p-6 shadow-md backdrop-blur-md sm:rounded-3xl sm:p-8 lg:p-12">
-              <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12">
-                {/* Emblem / Visual Container */}
+            <div className="jaago-section-animate jaago-about-card relative overflow-hidden rounded-3xl border border-[oklch(0.89_0.022_85)] bg-white/95 p-6 shadow-md backdrop-blur-md sm:p-10 lg:p-12">
+              {/* Top Accent Gradient Bar */}
+              <div className="absolute top-0 right-0 left-0 h-1.5 bg-gradient-to-r from-[#0F4D33] via-[#C89B3C] to-[#0F4D33]" />
+
+              <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+                {/* Emblem / Visual Identity Column */}
                 <div className="flex flex-col items-center text-center lg:col-span-4">
-                  <div className="jaago-emblem-float relative flex aspect-square w-36 items-center justify-center rounded-2xl border-2 border-[oklch(0.74_0.14_78_/_0.3)] bg-[oklch(0.985_0.015_88)] p-5 shadow-inner sm:w-44 sm:rounded-3xl sm:p-6 lg:w-48">
+                  <div className="jaago-emblem-float relative flex aspect-square w-40 items-center justify-center rounded-3xl border-2 border-[oklch(0.74_0.14_78_/_0.3)] bg-gradient-to-br from-[#fdfbf7] via-white to-[#f7f2ea] p-6 shadow-md sm:w-48 lg:w-52">
                     <img
                       src="/jaago-attendance-logo.jpeg"
-                      alt="Jaago Emblem"
-                      className="h-full w-full object-contain"
+                      alt="Jaago Emblem — Uddhare Daatmanatmanam"
+                      className="h-full w-full object-contain drop-shadow-xs"
                     />
                   </div>
-                  <span className="mt-4 font-serif text-xs font-semibold tracking-wider text-[#C89B3C] uppercase sm:text-sm">
+
+                  {/* Institutional Badge */}
+                  <div className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-[oklch(0.74_0.14_78_/_0.4)] bg-[oklch(0.96_0.04_85)] px-3.5 py-1 text-xs font-bold tracking-wider text-[#8F6515] uppercase">
                     Non-Profit Initiative
-                  </span>
+                  </div>
+
+                  {/* Motto */}
+                  <p className="mt-2.5 font-serif text-sm font-semibold text-[#0F4D33]">
+                    उद्धरेदात्मानमात्मानम्
+                  </p>
                   <p className="text-xs text-[oklch(0.48_0.03_130)]">
-                    Est. with a mission to educate every child
+                    Uddhare Daatmanatmanam — Elevate the self through the self
                   </p>
                 </div>
 
-                {/* About Content */}
+                {/* About Content & Educational Purpose */}
                 <div className="lg:col-span-8">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-[oklch(0.92_0.08_145)] px-3 py-1 text-xs font-bold text-[#0F4D33]">
-                    <HeartHandshake className="h-3.5 w-3.5" /> Our Mission & Vision
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#bcf0da] bg-[#edfbf3] px-3.5 py-1 text-xs font-bold text-[#0F4D33]">
+                    <HeartHandshake className="h-3.5 w-3.5 text-[#0F4D33]" /> Our Mission & Purpose
                   </div>
                   <h2
                     id="about-heading"
-                    className="mt-3 font-serif text-2xl font-bold tracking-tight text-[#0F4D33] sm:text-3xl lg:text-4xl"
+                    className="mt-3.5 font-serif text-2xl font-bold tracking-tight text-[#0F4D33] sm:text-3xl lg:text-4xl"
                   >
                     Bridging Opportunity Through Education
                   </h2>
-                  <p className="mt-4 text-sm leading-relaxed text-[oklch(0.48_0.03_130)] sm:text-base">
-                    <strong>Jaago</strong> is a community-driven initiative bringing university and
-                    community volunteer teachers together with eager young students to make quality
-                    education accessible for every child, regardless of socio-economic background.
+                  <p className="mt-4 text-sm leading-relaxed text-[oklch(0.42_0.03_130)] sm:text-base">
+                    <strong>Jaago</strong> is a community-driven initiative dedicated to making quality education
+                    accessible for every young learner, regardless of socio-economic background. By connecting
+                    dedicated volunteer mentors with eager students, Jaago creates an encouraging classroom
+                    environment rooted in care, consistency, and academic empowerment.
                   </p>
-                  <p className="mt-3 text-sm leading-relaxed text-[oklch(0.48_0.03_130)] sm:text-base">
-                    From classroom lessons and interactive homework checking to rigorous attendance
-                    monitoring and gamified student XP, the Jaago Teaching Portal is engineered to
-                    support learners, volunteers, and school coordinators every step of the journey.
+                  <p className="mt-3 text-sm leading-relaxed text-[oklch(0.42_0.03_130)] sm:text-base">
+                    From classroom lessons and interactive homework checking to timed attendance monitoring
+                    and student XP milestones, the <strong>Jaago Teaching Portal</strong> provides the digital
+                    backbone that keeps educators, students, and coordinators aligned every single school day.
                   </p>
 
-                  {/* 3 Pillars */}
-                  <div className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-4">
-                    <div className="rounded-xl border border-[oklch(0.89_0.022_85)] bg-[oklch(0.985_0.015_88)] p-3.5 shadow-2xs transition-all duration-250 hover:-translate-y-1 hover:border-[oklch(0.38_0.11_155_/_0.4)] hover:shadow-md sm:p-4">
-                      <div className="text-sm font-bold text-[oklch(0.38_0.11_155)]">
-                        Daily Commitment
+                  {/* 3 Strategic Operational Pillars */}
+                  <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div className="group rounded-2xl border border-[oklch(0.89_0.022_85)] bg-[#fdfbf7] p-4.5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#0F4D33]/40 hover:bg-white hover:shadow-md">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#edfbf3] text-[#0F4D33] transition-colors group-hover:bg-[#0F4D33] group-hover:text-white">
+                        <BookOpen className="h-5 w-5" />
                       </div>
-                      <p className="mt-1 text-xs text-[oklch(0.48_0.03_130)]">
-                        Consistent volunteer teaching and homework checking every school day.
+                      <div className="mt-3 text-sm font-bold text-[#0F4D33]">
+                        Daily Mentorship
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[oklch(0.48_0.03_130)]">
+                        Volunteer-led teaching and structured lesson guidance from kindergarten through Class 10.
                       </p>
                     </div>
-                    <div className="rounded-xl border border-[oklch(0.89_0.022_85)] bg-[oklch(0.985_0.015_88)] p-3.5 shadow-2xs transition-all duration-250 hover:-translate-y-1 hover:border-[oklch(0.74_0.14_78_/_0.5)] hover:shadow-md sm:p-4">
-                      <div className="text-sm font-bold text-[#C89B3C]">
-                        Gamified Growth
+
+                    <div className="group rounded-2xl border border-[oklch(0.89_0.022_85)] bg-[#fdfbf7] p-4.5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#C89B3C]/50 hover:bg-white hover:shadow-md">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fef9ed] text-[#8F6515] transition-colors group-hover:bg-[#C89B3C] group-hover:text-white">
+                        <Award className="h-5 w-5" />
                       </div>
-                      <p className="mt-1 text-xs text-[oklch(0.48_0.03_130)]">
-                        Students earn XP for completing tasks, driving continuous enthusiasm.
+                      <div className="mt-3 text-sm font-bold text-[#8F6515]">
+                        Continuous Growth
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[oklch(0.48_0.03_130)]">
+                        Daily homework checking and gamified XP rewards that celebrate persistence and effort.
                       </p>
                     </div>
-                    <div className="rounded-xl border border-[oklch(0.89_0.022_85)] bg-[oklch(0.985_0.015_88)] p-3.5 shadow-2xs transition-all duration-250 hover:-translate-y-1 hover:border-[oklch(0.38_0.11_155_/_0.4)] hover:shadow-md sm:p-4">
-                      <div className="text-sm font-bold text-[oklch(0.38_0.11_155)]">
-                        Full Accountability
+
+                    <div className="group rounded-2xl border border-[oklch(0.89_0.022_85)] bg-[#fdfbf7] p-4.5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#0F4D33]/40 hover:bg-white hover:shadow-md">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#edfbf3] text-[#0F4D33] transition-colors group-hover:bg-[#0F4D33] group-hover:text-white">
+                        <ShieldCheck className="h-5 w-5" />
                       </div>
-                      <p className="mt-1 text-xs text-[oklch(0.48_0.03_130)]">
-                        Real-time attendance logs, caution monitoring, and transparent operations.
+                      <div className="mt-3 text-sm font-bold text-[#0F4D33]">
+                        Accountability
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[oklch(0.48_0.03_130)]">
+                        Timed attendance sessions, substitution rosters, and transparent operations tracking.
                       </p>
                     </div>
                   </div>
@@ -608,12 +630,12 @@ function HomePage() {
             ═══════════════════════════════════════════════════ */}
         <section
           id="developers"
-          className="portal-developers scroll-mt-24 py-12 sm:py-16 lg:py-20"
+          className="portal-developers scroll-mt-24 py-14 sm:py-20 lg:py-24"
           aria-labelledby="developers-heading"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="jaago-section-animate text-center">
-              <span className="text-xs font-bold tracking-widest text-[oklch(0.38_0.11_155)] uppercase">
+              <span className="text-xs font-bold tracking-widest text-[#0F4D33] uppercase">
                 The Engineering Team
               </span>
               <h2
@@ -622,9 +644,8 @@ function HomePage() {
               >
                 Meet Our Developers
               </h2>
-              <p className="mx-auto mt-3 max-w-xl text-sm text-[oklch(0.48_0.03_130)]">
-                Crafted with heart, engineering precision, and a commitment to social change by our
-                core development team.
+              <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[oklch(0.48_0.03_130)]">
+                The core developers dedicated to building, refining, and maintaining the Jaago Teaching Portal.
               </p>
             </div>
 
@@ -632,13 +653,17 @@ function HomePage() {
               {developers.map((dev) => (
                 <article
                   key={dev.name}
-                  className="jaago-dev-animate group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[oklch(0.89_0.022_85)] bg-white p-6 shadow-sm transition-all duration-300 ease-out hover:-translate-y-2 hover:border-[oklch(0.38_0.11_155_/_0.5)] hover:shadow-2xl sm:p-7"
+                  className="jaago-dev-card jaago-dev-animate group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[oklch(0.89_0.022_85)] bg-white p-6 shadow-sm transition-all duration-300 ease-out hover:-translate-y-2 hover:border-[#0F4D33]/40 hover:shadow-xl sm:p-7"
                 >
+                  {/* Top Gradient Highlight */}
                   <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-r from-[#0F4D33] via-[#C89B3C] to-[#0F4D33] transition-all duration-300 group-hover:h-1.5" />
 
                   <div>
-                    {/* Avatar Circle */}
-                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-[oklch(0.74_0.14_78_/_0.4)] bg-gradient-to-br from-[oklch(0.92_0.08_145)] to-[oklch(0.94_0.06_82)] font-serif text-xl font-bold text-[#0F4D33] shadow-inner transition-transform duration-300 group-hover:scale-110 sm:h-20 sm:w-20 sm:text-2xl">
+                    {/* Initials Avatar */}
+                    <div
+                      className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-[oklch(0.74_0.14_78_/_0.4)] bg-gradient-to-br from-[#edfbf3] via-white to-[#fef9ed] font-serif text-xl font-bold text-[#0F4D33] shadow-inner transition-transform duration-300 group-hover:scale-105 sm:h-20 sm:w-20 sm:text-2xl"
+                      aria-label={`${dev.name} profile`}
+                    >
                       {dev.initials}
                     </div>
 
@@ -647,17 +672,17 @@ function HomePage() {
                       <h3 className="font-serif text-lg font-bold text-[#0F4D33] sm:text-xl">
                         {dev.name}
                       </h3>
-                      <p className="mt-1 text-xs font-semibold text-[oklch(0.38_0.11_155)]">
+                      <p className="mt-1 text-xs font-semibold text-[#0F4D33]">
                         {dev.role}
                       </p>
-                      <span className="mt-2 inline-block rounded-md bg-[oklch(0.96_0.015_88)] px-2.5 py-0.5 text-[0.68rem] font-semibold text-[oklch(0.48_0.03_130)]">
+                      <span className="mt-2 inline-block rounded-md border border-[#e3d9c7] bg-[#fbf9f4] px-2.5 py-0.5 text-[0.68rem] font-semibold text-[#596a60]">
                         {dev.badge}
                       </span>
                     </div>
 
                     {/* Bio */}
                     <p className="mt-4 text-center text-xs leading-relaxed text-[oklch(0.48_0.03_130)]">
-                      "{dev.bio}"
+                      {dev.bio}
                     </p>
                   </div>
 
@@ -667,9 +692,10 @@ function HomePage() {
                       href={dev.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-lg border border-[oklch(0.89_0.022_85)] bg-[oklch(0.985_0.015_88)] px-4 py-2 text-xs font-semibold text-[oklch(0.28_0.04_150)] transition-all duration-200 hover:border-[oklch(0.38_0.11_155)] hover:bg-[oklch(0.38_0.11_155)] hover:text-white active:scale-95"
+                      aria-label={`Connect with ${dev.name} on LinkedIn`}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[oklch(0.89_0.022_85)] bg-[oklch(0.985_0.015_88)] px-4 py-2.5 text-xs font-semibold text-[oklch(0.28_0.04_150)] transition-all duration-200 hover:border-[#0F4D33] hover:bg-[#0F4D33] hover:text-white active:scale-95"
                     >
-                      <Linkedin className="h-3.5 w-3.5" /> Connect on LinkedIn
+                      <Linkedin className="h-3.5 w-3.5" aria-hidden="true" /> Connect on LinkedIn
                     </a>
                   </div>
                 </article>
