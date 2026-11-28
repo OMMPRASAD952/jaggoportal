@@ -240,6 +240,53 @@
   transform: none;
 }
 
+/* Student Register Submit Button — Solid Green */
+.student-register-button {
+  width: 100%;
+  padding: 13px 20px;
+  border: 1px solid #0d422c;
+  border-radius: 12px;
+  background-color: #0f4d33;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow:
+    0 4px 14px rgba(15, 77, 51, 0.25),
+    0 1px 2px rgba(255, 255, 255, 0.15) inset;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.student-register-button:hover:not(:disabled) {
+  background-color: #145a3c;
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 22px rgba(15, 77, 51, 0.35),
+    0 1px 2px rgba(255, 255, 255, 0.2) inset;
+}
+
+.student-register-button:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  box-shadow: 0 2px 8px rgba(15, 77, 51, 0.25);
+}
+
+.student-register-button:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px rgba(15, 77, 51, 0.35),
+    0 4px 14px rgba(15, 77, 51, 0.25);
+}
+
+.student-register-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
 /* Segmented Control Tabs (Used in Student Hub / Onboarding) */
 .jaago-tab-nav {
   display: flex;

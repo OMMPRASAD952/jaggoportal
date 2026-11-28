@@ -390,7 +390,7 @@ export default function StudentSignup() {
                   </div>
                 </div>
 
-                <button type="submit" className="student-register-button mt-2" disabled={loading}>
+                <button type="submit" className="student-register-button mt-3" disabled={loading}>
                   {loading ? "Registering Student..." : "Register Student"}
                 </button>
               </form>
