@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { Badge, PageHead } from "./Admin2Layout";
 import API from "../services/api";
@@ -34,11 +34,135 @@ const formatStudentGroup = (group, studentClass) => {
   return group || "—";
 };
 
+const formatTransactionDate = (dateStr) => {
+  if (!dateStr) return "—";
+  const str = String(dateStr);
+  if (str.length >= 10 && /^\d{4}-\d{2}-\d{2}/.test(str)) {
+    const datePart = str.slice(0, 10);
+    const timeMatch = str.match(/T(\d{2}:\d{2})/);
+    return timeMatch ? `${datePart} ${timeMatch[1]}` : datePart;
+  }
+  return str;
+};
+
+const formatSource = (source) => {
+  if (!source) return "—";
+  const str = String(source);
+  if (str === "HOMEWORK_COMPLETED") return "Homework Completed";
+  return str
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+};
+
+const getHomeworkId = (homework) => {
+  if (homework === null || homework === undefined || homework === "") return null;
+  if (typeof homework === "object") {
+    const val = homework.id ?? homework.homework_id ?? homework.pk ?? null;
+    return val !== null && val !== undefined && val !== "" ? String(val) : null;
+  }
+  const str = String(homework).trim();
+  if (!str || str === "[object Object]" || str === "null" || str === "undefined") {
+    return null;
+  }
+  return str;
+};
+
+const safeTotalXp = (val) => {
+  if (val === null || val === undefined || val === "") return 0;
+  const num = Number(val);
+  return isNaN(num) ? 0 : num;
+};
+
+const safeTransactionCount = (xpData) => {
+  if (!xpData) return 0;
+  if (
+    xpData.transaction_count !== null &&
+    xpData.transaction_count !== undefined &&
+    xpData.transaction_count !== ""
+  ) {
+    const num = Number(xpData.transaction_count);
+    if (!isNaN(num)) return num;
+  }
+  if (Array.isArray(xpData.transactions)) {
+    return xpData.transactions.length;
+  }
+  return 0;
+};
+
+const formatPoints = (points) => {
+  if (points === null || points === undefined || points === "") return "0 XP";
+  const num = Number(points);
+  if (isNaN(num)) return "0 XP";
+  if (num > 0) return `+${num} XP`;
+  if (num < 0) return `${num} XP`;
+  return "0 XP";
+};
+
+const getPointsColor = (points) => {
+  if (points === null || points === undefined || points === "") return "inherit";
+  const num = Number(points);
+  if (isNaN(num) || num === 0) return "inherit";
+  return num > 0 ? "var(--a2-green, #166534)" : "var(--a2-red, #991b1b)";
+};
+
 export default function Admin2StudentDetail() {
   const { rollNo: id } = useParams({ strict: false });
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+
+  // Independent XP History state
+  const [xpData, setXpData] = useState(null);
+  const [xpLoading, setXpLoading] = useState(true);
+  const [xpError, setXpError] = useState("");
+
+  // Request sequence token to prevent race conditions across concurrent / retry requests
+  const requestSeqRef = useRef(0);
+
+  const fetchXpHistory = useCallback(async (targetId) => {
+    if (!targetId) {
+      setXpLoading(false);
+      return;
+    }
+    const token = ++requestSeqRef.current;
+    setXpLoading(true);
+    setXpError("");
+
+    try {
+      const response = await API.get(`/students/${targetId}/xp/`);
+      if (requestSeqRef.current === token) {
+        setXpData(response.data);
+      }
+    } catch (err) {
+      if (requestSeqRef.current === token) {
+        setXpError(
+          err?.response?.data?.detail ||
+            err?.response?.data?.error ||
+            "Unable to load student XP history.",
+        );
+      }
+    } finally {
+      if (requestSeqRef.current === token) {
+        setXpLoading(false);
+      }
+    }
+  }, []);
+
+  // Fetch XP history independently whenever id changes; invalidate outstanding on change/unmount
+  useEffect(() => {
+    requestSeqRef.current += 1;
+    setXpData(null);
+    fetchXpHistory(id);
+
+    return () => {
+      requestSeqRef.current += 1;
+    };
+  }, [id, fetchXpHistory]);
+
+  const handleRetryXp = () => {
+    fetchXpHistory(id);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -171,6 +295,148 @@ export default function Admin2StudentDetail() {
             </tbody>
           </table>
         </div>
+      </section>
+
+      {/* Complete Student XP History Section */}
+      <section className="a2-panel" style={{ marginTop: 24 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 12,
+            marginBottom: 16,
+          }}
+        >
+          <div>
+            <h3 style={{ margin: 0 }}>Complete XP History</h3>
+            <p style={{ margin: "4px 0 0", color: "var(--a2-muted)", fontSize: "14px" }}>
+              Lifetime XP ledger and transaction history
+            </p>
+          </div>
+
+          {xpLoading && (
+            <span style={{ fontSize: "13px", color: "var(--a2-muted)" }}>
+              Loading XP history…
+            </span>
+          )}
+        </div>
+
+        {xpLoading && !xpData && !xpError && <p>Loading XP records…</p>}
+
+        {xpError && (
+          <div
+            className="a2-note"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: 12,
+              marginBottom: 16,
+            }}
+          >
+            <span>{xpError}</span>
+            <button
+              type="button"
+              className="a2-button secondary"
+              onClick={handleRetryXp}
+              style={{ padding: "4px 12px", fontSize: "13px" }}
+              disabled={xpLoading}
+            >
+              {xpLoading ? "Retrying…" : "Retry"}
+            </button>
+          </div>
+        )}
+
+        {xpData && (
+          <>
+            <div
+              className="a2-grid"
+              style={{
+                gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                gap: 16,
+                marginBottom: 20,
+              }}
+            >
+              <article className="a2-card violet">
+                <span className="a2-label">Total Lifetime XP</span>
+                <strong
+                  className="a2-stat"
+                  style={{ display: "block", fontSize: "32px", margin: "7px 0 2px" }}
+                >
+                  {safeTotalXp(xpData.total_xp)} XP
+                </strong>
+                <small style={{ color: "var(--a2-muted)", fontSize: "12px", fontWeight: 600 }}>
+                  Cumulative all-time earned XP
+                </small>
+              </article>
+
+              <article className="a2-card">
+                <span className="a2-label">Total Transactions</span>
+                <strong
+                  className="a2-stat"
+                  style={{ display: "block", fontSize: "32px", margin: "7px 0 2px" }}
+                >
+                  {safeTransactionCount(xpData)}
+                </strong>
+                <small style={{ color: "var(--a2-muted)", fontSize: "12px", fontWeight: 600 }}>
+                  Recorded XP events
+                </small>
+              </article>
+            </div>
+
+            {!xpData.transactions || xpData.transactions.length === 0 ? (
+              <p className="a2-empty">No XP transactions recorded for this student.</p>
+            ) : (
+              <div className="a2-table-wrap">
+                <table className="a2-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Source</th>
+                      <th>Reason</th>
+                      <th>Points</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {xpData.transactions.map((tx, idx) => {
+                      const hwId = getHomeworkId(tx.homework);
+                      return (
+                        <tr key={tx.id ?? `tx-${idx}`}>
+                          <td>{formatTransactionDate(tx.created_at)}</td>
+                          <td>
+                            <Badge tone="violet">{formatSource(tx.source)}</Badge>
+                          </td>
+                          <td>
+                            {tx.reason ? String(tx.reason) : "—"}
+                            {hwId ? (
+                              <span
+                                style={{
+                                  color: "var(--a2-muted)",
+                                  fontSize: "12px",
+                                  marginLeft: 6,
+                                }}
+                              >
+                                (Homework #{hwId})
+                              </span>
+                            ) : null}
+                          </td>
+                          <td>
+                            <strong style={{ color: getPointsColor(tx.points) }}>
+                              {formatPoints(tx.points)}
+                            </strong>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        )}
       </section>
     </>
   );
