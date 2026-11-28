@@ -10,7 +10,7 @@ Each change has a stable ID and a status of Planned, In progress, Done, or Block
 
 | ID | Title | Type | Status | Risk | Area |
 |---|---|---|---|---|---|
-| CHG-001 | Landing page header section | modify | Planned | Low | Frontend |
+| CHG-001 | Landing page header section | modify | Done | Low | Frontend |
 | CHG-002 | Landing page About Us and Meet our Developers | feature | Planned | Medium | Frontend |
 | CHG-003 | Student registration class groups | modify | Planned | High | Both |
 | CHG-004 | Admin 2 day status: Holiday and Playing Day | feature | Planned | High | Both |
@@ -29,7 +29,7 @@ Each change has a stable ID and a status of Planned, In progress, Done, or Block
 6. **CHG-006** can proceed independently, but requires approval of the identity-matching, privacy, and override rules before persisting repeat-registration identifiers.
 
 ## CHG-001: Landing page header section
-- **Status:** Planned
+- **Status:** Done
 - **Type:** modify
 - **Description:** Move the “Jaago Teaching Portal” heading/tagline and the four access cards for Admin 1, Admin 2, Volunteer, and Student to the top of the landing-page content, immediately after the site header. This makes the primary sign-up/sign-in actions the first content visitors encounter.
 - **Current behavior/structure:** `frontend/src/routes/index.tsx` currently renders the About Us section and developer cards before the `.portal-intro` heading and `.portal-choice-grid`. The four cards already link to the current role routes.
@@ -366,4 +366,4 @@ Each change has a stable ID and a status of Planned, In progress, Done, or Block
 
 | Date | Change ID | What was done | Done by |
 |---|---|---|---|
-|  |  |  |  |
+| 2026-11-28 | CHG-001 | Reordered landing page so Jaago Teaching Portal intro and 4 access cards are immediately below site header, followed by About Us (#about) and Meet our Developers (#developers). Verified routes, navigation, and build. | Frontend Engineer |

@@ -210,6 +210,12 @@ function HomePage() {
 
           <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
             <a
+              href="#top"
+              className="text-sm font-semibold text-[oklch(0.25_0.04_150)] transition-colors hover:text-[oklch(0.38_0.11_155)]"
+            >
+              Home
+            </a>
+            <a
               href="#roles"
               className="text-sm font-semibold text-[oklch(0.25_0.04_150)] transition-colors hover:text-[oklch(0.38_0.11_155)]"
             >
@@ -219,7 +225,7 @@ function HomePage() {
               href="#about"
               className="text-sm font-semibold text-[oklch(0.25_0.04_150)] transition-colors hover:text-[oklch(0.38_0.11_155)]"
             >
-              About Jaago
+              About Us
             </a>
             <a
               href="#developers"
@@ -259,6 +265,13 @@ function HomePage() {
           <div className="border-t border-[oklch(0.89_0.022_85)] bg-white/98 px-4 py-4 backdrop-blur-md md:hidden">
             <nav className="flex flex-col gap-3" aria-label="Mobile navigation">
               <a
+                href="#top"
+                className="rounded-lg px-3 py-2 text-sm font-semibold text-[oklch(0.25_0.04_150)] transition-colors hover:bg-[oklch(0.96_0.015_88)]"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Home
+              </a>
+              <a
                 href="#roles"
                 className="rounded-lg px-3 py-2 text-sm font-semibold text-[oklch(0.25_0.04_150)] transition-colors hover:bg-[oklch(0.96_0.015_88)]"
                 onClick={() => setMobileMenuOpen(false)}
@@ -270,7 +283,7 @@ function HomePage() {
                 className="rounded-lg px-3 py-2 text-sm font-semibold text-[oklch(0.25_0.04_150)] transition-colors hover:bg-[oklch(0.96_0.015_88)]"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                About Jaago
+                About Us
               </a>
               <a
                 href="#developers"
@@ -296,9 +309,12 @@ function HomePage() {
       {/* Main Content Area */}
       <main id="top" className="relative z-10 flex-1">
         {/* ═══════════════════════════════════════════════════
-            HERO SECTION — Premium with watermark
+            HERO SECTION — Premium with watermark & intro
             ═══════════════════════════════════════════════════ */}
-        <section className="jaago-hero relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-32 lg:pt-28 lg:pb-36">
+        <section
+          className="portal-intro jaago-hero relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28"
+          aria-labelledby="portal-heading"
+        >
           {/* Watermark behind hero content */}
           <img
             className="jaago-watermark"
@@ -310,7 +326,13 @@ function HomePage() {
           <div className="relative z-10 mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
             {/* Main Hero Brand Heading */}
             <div className="jaago-hero-animate relative inline-block">
-              <h1 className="jaago-hero-title text-7xl sm:text-8xl md:text-9xl lg:text-[10rem] xl:text-[11rem]">
+              <span className="mb-2 block font-serif text-xs font-bold tracking-widest text-[#C89B3C] uppercase sm:text-sm">
+                Jaago Teaching Portal
+              </span>
+              <h1
+                id="portal-heading"
+                className="jaago-hero-title text-7xl sm:text-8xl md:text-9xl lg:text-[10rem] xl:text-[11rem]"
+              >
                 JAAGO
               </h1>
               <div className="jaago-hero-bar mx-auto mt-4 w-20 sm:mt-5 sm:w-28 md:w-36 lg:w-48" />
@@ -373,7 +395,7 @@ function HomePage() {
             ═══════════════════════════════════════════════════ */}
         <section
           id="roles"
-          className="scroll-mt-24 py-14 sm:py-20"
+          className="scroll-mt-24 py-12 sm:py-16 lg:py-20"
           aria-label="Role Access Portals"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -390,7 +412,10 @@ function HomePage() {
               </p>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-5 sm:mt-12 sm:gap-6 md:grid-cols-2 lg:gap-8">
+            <div
+              className="portal-choice-grid mt-10 grid grid-cols-1 gap-5 sm:mt-12 sm:gap-6 md:grid-cols-2 lg:gap-8"
+              aria-label="Portal access choices"
+            >
               {portalChoices.map((choice) => {
                 const Icon = choice.icon;
                 const isForest = choice.theme === "forest" || choice.theme === "emerald";
@@ -398,7 +423,7 @@ function HomePage() {
                 return (
                   <article
                     key={choice.title}
-                    className={`jaago-card-animate jaago-portal-card jaago-portal-card--${themeClass} group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[oklch(0.89_0.022_85)] bg-white/95 p-5 shadow-sm backdrop-blur-xs sm:p-6 lg:p-8`}
+                    className={`portal-choice jaago-card-animate jaago-portal-card jaago-portal-card--${themeClass} group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[oklch(0.89_0.022_85)] bg-white/95 p-5 shadow-sm backdrop-blur-xs sm:p-6 lg:p-8`}
                   >
                     {/* Top Accent Strip — animated on hover */}
                     <div
@@ -495,7 +520,11 @@ function HomePage() {
         {/* ═══════════════════════════════════════════════════
             ABOUT US SECTION
             ═══════════════════════════════════════════════════ */}
-        <section id="about" className="scroll-mt-24 py-14 sm:py-20" aria-labelledby="about-heading">
+        <section
+          id="about"
+          className="portal-about scroll-mt-24 py-12 sm:py-16 lg:py-20"
+          aria-labelledby="about-heading"
+        >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="jaago-section-animate overflow-hidden rounded-2xl border border-[oklch(0.89_0.022_85)] bg-white/95 p-6 shadow-md backdrop-blur-md sm:rounded-3xl sm:p-8 lg:p-12">
               <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12">
@@ -579,7 +608,7 @@ function HomePage() {
             ═══════════════════════════════════════════════════ */}
         <section
           id="developers"
-          className="scroll-mt-24 py-14 sm:py-20"
+          className="portal-developers scroll-mt-24 py-12 sm:py-16 lg:py-20"
           aria-labelledby="developers-heading"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

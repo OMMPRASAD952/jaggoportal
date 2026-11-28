@@ -329,7 +329,8 @@
   /* ═══════════════════════════════════════════════════════════
      HERO SECTION PREMIUM STYLING
      ═══════════════════════════════════════════════════════════ */
-  .jaago-hero {
+  .jaago-hero,
+  .portal-intro {
     position: relative;
     overflow: hidden;
     background: linear-gradient(
@@ -338,6 +339,12 @@
       oklch(0.978 0.018 84) 60%,
       oklch(0.97 0.022 82) 100%
     );
+  }
+
+  .portal-choice-grid,
+  .portal-about,
+  .portal-developers {
+    position: relative;
   }
 
   /* Hero brand heading — premium green-to-gold treatment */
