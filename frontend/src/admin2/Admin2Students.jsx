@@ -3,9 +3,50 @@ import { Link } from "@tanstack/react-router";
 import { PageHead } from "./Admin2Layout";
 import API from "../services/api";
 
+const RAW_GROUP_TO_LABEL = {
+  ClassA: "Group A",
+  ClassB: "Group B",
+  ClassC: "Group C",
+  ClassD: "Group D",
+  ClassE: "Group E",
+};
+
+const CLASS_TO_GROUP_LABEL = {
+  LKG: "Group A",
+  UKG: "Group A",
+  "1": "Group B",
+  "2": "Group B",
+  "3": "Group B",
+  "4": "Group C",
+  "5": "Group C",
+  "6": "Group C",
+  "7": "Group D",
+  "8": "Group D",
+  "9": "Group E",
+  "10": "Group E",
+};
+
+const GROUP_OPTIONS = ["Group A", "Group B", "Group C", "Group D", "Group E"];
+
+const getStudentGroup = (s) => {
+  if (!s) return "—";
+  if (s.group && RAW_GROUP_TO_LABEL[s.group]) {
+    return RAW_GROUP_TO_LABEL[s.group];
+  }
+  if (s.group && typeof s.group === "string" && s.group.startsWith("Group ")) {
+    return s.group;
+  }
+  const normalizedClass = String(s.student_class || "").replace(/^Class\s*/i, "").trim();
+  if (CLASS_TO_GROUP_LABEL[normalizedClass]) {
+    return CLASS_TO_GROUP_LABEL[normalizedClass];
+  }
+  return s.group || "—";
+};
+
 export default function Admin2Students() {
   const [search, setSearch] = useState("");
   const [className, setClassName] = useState("All");
+  const [groupFilter, setGroupFilter] = useState("All");
   const [presentOnly, setPresentOnly] = useState(false);
   const [students, setStudents] = useState([]);
   const [presentIds, setPresentIds] = useState(null);
@@ -58,6 +99,7 @@ export default function Admin2Students() {
     (s) =>
       `${s.roll_no} ${s.name}`.toLowerCase().includes(search.toLowerCase()) &&
       (className === "All" || s.student_class === className) &&
+      (groupFilter === "All" || getStudentGroup(s) === groupFilter) &&
       (!presentOnly || (presentIds && presentIds.has(s.id))),
   );
 
@@ -81,6 +123,18 @@ export default function Admin2Students() {
             {classOptions.map((option) => (
               <option key={option} value={option}>
                 {option}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter by group"
+            value={groupFilter}
+            onChange={(e) => setGroupFilter(e.target.value)}
+          >
+            <option value="All">All Groups</option>
+            {GROUP_OPTIONS.map((g) => (
+              <option key={g} value={g}>
+                {g}
               </option>
             ))}
           </select>
@@ -108,6 +162,7 @@ export default function Admin2Students() {
                   <th>Roll No</th>
                   <th>Name</th>
                   <th>Class</th>
+                  <th>Group</th>
                   <th>School</th>
                   <th>Registered</th>
                 </tr>
@@ -126,6 +181,7 @@ export default function Admin2Students() {
                       </Link>
                     </td>
                     <td>{s.student_class}</td>
+                    <td>{getStudentGroup(s)}</td>
                     <td>{s.school_name}</td>
                     <td>{s.created_at ? String(s.created_at).slice(0, 10) : "—"}</td>
                   </tr>

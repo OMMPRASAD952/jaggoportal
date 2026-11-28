@@ -16,20 +16,82 @@ import API from "../services/api";
 import JaagoBg from "../admin2/JaagoBg";
 import "./signup.css";
 
-const classes = [
-  { value: "LKG", label: "LKG (Kindergarten A)" },
-  { value: "UKG", label: "UKG (Kindergarten B)" },
-  { value: "1", label: "Class 1" },
-  { value: "2", label: "Class 2" },
-  { value: "3", label: "Class 3" },
-  { value: "4", label: "Class 4" },
-  { value: "5", label: "Class 5" },
-  { value: "6", label: "Class 6" },
-  { value: "7", label: "Class 7" },
-  { value: "8", label: "Class 8" },
-  { value: "9", label: "Class 9" },
-  { value: "10", label: "Class 10" },
+export const CLASS_GROUPS = [
+  {
+    groupLabel: "Group A",
+    options: [
+      { value: "LKG", label: "LKG (Kindergarten A)" },
+      { value: "UKG", label: "UKG (Kindergarten B)" },
+    ],
+  },
+  {
+    groupLabel: "Group B",
+    options: [
+      { value: "1", label: "Class 1" },
+      { value: "2", label: "Class 2" },
+      { value: "3", label: "Class 3" },
+    ],
+  },
+  {
+    groupLabel: "Group C",
+    options: [
+      { value: "4", label: "Class 4" },
+      { value: "5", label: "Class 5" },
+      { value: "6", label: "Class 6" },
+    ],
+  },
+  {
+    groupLabel: "Group D",
+    options: [
+      { value: "7", label: "Class 7" },
+      { value: "8", label: "Class 8" },
+    ],
+  },
+  {
+    groupLabel: "Group E",
+    options: [
+      { value: "9", label: "Class 9" },
+      { value: "10", label: "Class 10" },
+    ],
+  },
 ];
+
+export const RAW_GROUP_TO_LABEL = {
+  ClassA: "Group A",
+  ClassB: "Group B",
+  ClassC: "Group C",
+  ClassD: "Group D",
+  ClassE: "Group E",
+};
+
+export const CLASS_TO_GROUP_LABEL = {
+  LKG: "Group A",
+  UKG: "Group A",
+  "1": "Group B",
+  "2": "Group B",
+  "3": "Group B",
+  "4": "Group C",
+  "5": "Group C",
+  "6": "Group C",
+  "7": "Group D",
+  "8": "Group D",
+  "9": "Group E",
+  "10": "Group E",
+};
+
+export function formatStudentGroup(rawGroup, studentClass) {
+  if (rawGroup && RAW_GROUP_TO_LABEL[rawGroup]) {
+    return RAW_GROUP_TO_LABEL[rawGroup];
+  }
+  if (rawGroup && typeof rawGroup === "string" && rawGroup.startsWith("Group ")) {
+    return rawGroup;
+  }
+  const normalizedClass = String(studentClass || "").replace(/^Class\s*/i, "").trim();
+  if (CLASS_TO_GROUP_LABEL[normalizedClass]) {
+    return CLASS_TO_GROUP_LABEL[normalizedClass];
+  }
+  return rawGroup || "—";
+}
 
 export default function StudentSignup() {
   const [activeTab, setActiveTab] = useState("register");
@@ -235,9 +297,12 @@ export default function StudentSignup() {
                   <p>
                     Class: <strong className="text-[#1b2d24]">{success.student_class}</strong>
                   </p>
-                  {success.group && (
+                  {(success.group || success.student_class) && (
                     <p>
-                      Assigned Cohort: <strong className="text-[#0f4d33]">{success.group}</strong>
+                      Assigned Group:{" "}
+                      <strong className="text-[#0f4d33]">
+                        {formatStudentGroup(success.group, success.student_class)}
+                      </strong>
                     </p>
                   )}
                 </div>
@@ -303,10 +368,14 @@ export default function StudentSignup() {
                     required
                   >
                     <option value="">-- Choose Class --</option>
-                    {classes.map((item) => (
-                      <option key={item.value} value={item.value}>
-                        {item.label}
-                      </option>
+                    {CLASS_GROUPS.map((group) => (
+                      <optgroup key={group.groupLabel} label={group.groupLabel}>
+                        {group.options.map((item) => (
+                          <option key={item.value} value={item.value}>
+                            {item.label}
+                          </option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
                 </div>
@@ -369,7 +438,12 @@ export default function StudentSignup() {
                       <p className="text-xs text-[#596a60]">
                         Roll No:{" "}
                         <strong className="text-[#0f4d33]">{lookupData.student?.roll_no}</strong> |
-                        Class: {lookupData.student?.student_class} ({lookupData.student?.group})
+                        Class: {lookupData.student?.student_class} (
+                        {formatStudentGroup(
+                          lookupData.student?.group,
+                          lookupData.student?.student_class,
+                        )}
+                        )
                       </p>
                       <p className="text-xs text-[#596a60]">
                         School: {lookupData.student?.school_name}
@@ -475,7 +549,10 @@ export default function StudentSignup() {
                         <td className="p-3 font-bold text-[#0f4d33]">#{item.rank}</td>
                         <td className="p-3 font-semibold text-[#1b2d24]">{item.name}</td>
                         <td className="p-3 text-[#596a60]">{item.roll_no}</td>
-                        <td className="p-3">Class {item.student_class}</td>
+                        <td className="p-3">
+                          Class {item.student_class} (
+                          {formatStudentGroup(item.group, item.student_class)})
+                        </td>
                         <td className="p-3 text-right font-bold text-[#d4a338]">
                           {item.total_xp} XP
                         </td>

@@ -3,6 +3,37 @@ import { Link, useParams } from "@tanstack/react-router";
 import { Badge, PageHead } from "./Admin2Layout";
 import API from "../services/api";
 
+const RAW_GROUP_TO_LABEL = {
+  ClassA: "Group A",
+  ClassB: "Group B",
+  ClassC: "Group C",
+  ClassD: "Group D",
+  ClassE: "Group E",
+};
+
+const CLASS_TO_GROUP_LABEL = {
+  LKG: "Group A",
+  UKG: "Group A",
+  "1": "Group B",
+  "2": "Group B",
+  "3": "Group B",
+  "4": "Group C",
+  "5": "Group C",
+  "6": "Group C",
+  "7": "Group D",
+  "8": "Group D",
+  "9": "Group E",
+  "10": "Group E",
+};
+
+const formatStudentGroup = (group, studentClass) => {
+  if (group && RAW_GROUP_TO_LABEL[group]) return RAW_GROUP_TO_LABEL[group];
+  if (group && typeof group === "string" && group.startsWith("Group ")) return group;
+  const normalizedClass = String(studentClass || "").replace(/^Class\s*/i, "").trim();
+  if (CLASS_TO_GROUP_LABEL[normalizedClass]) return CLASS_TO_GROUP_LABEL[normalizedClass];
+  return group || "—";
+};
+
 export default function Admin2StudentDetail() {
   const { rollNo: id } = useParams({ strict: false });
   const [data, setData] = useState(null);
@@ -71,7 +102,7 @@ export default function Admin2StudentDetail() {
               <strong>Class:</strong> {student.student_class}
             </span>
             <span>
-              <strong>Group:</strong> {student.group}
+              <strong>Group:</strong> {formatStudentGroup(student.group, student.student_class)}
             </span>
             <span>
               <strong>School:</strong> {student.school_name}

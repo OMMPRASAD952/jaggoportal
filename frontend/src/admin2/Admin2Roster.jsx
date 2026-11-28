@@ -13,12 +13,20 @@ import API from "../services/api";
    page just surfaces whatever error it returns. */
 
 const CLASS_CHOICES = [
-  { value: "ClassA", label: "Class A" },
-  { value: "ClassB", label: "Class B" },
-  { value: "ClassC", label: "Class C" },
-  { value: "ClassD", label: "Class D" },
-  { value: "ClassE", label: "Class E" },
+  { value: "ClassA", label: "Group A" },
+  { value: "ClassB", label: "Group B" },
+  { value: "ClassC", label: "Group C" },
+  { value: "ClassD", label: "Group D" },
+  { value: "ClassE", label: "Group E" },
 ];
+
+const RAW_GROUP_TO_LABEL = {
+  ClassA: "Group A",
+  ClassB: "Group B",
+  ClassC: "Group C",
+  ClassD: "Group D",
+  ClassE: "Group E",
+};
 
 const TASK_CHOICES = [
   { value: "TEACHING", label: "Teaching" },
@@ -268,7 +276,11 @@ export default function Admin2Roster() {
                       <td>
                         {a.volunteer_name} ({a.volunteer_user_id})
                       </td>
-                      <td>{a.assigned_class_display}</td>
+                      <td>
+                        {RAW_GROUP_TO_LABEL[a.assigned_class] ||
+                          a.assigned_class_display ||
+                          a.assigned_class}
+                      </td>
                       <td>{a.task_display}</td>
                       <td>{a.instruction}</td>
                       <td>
