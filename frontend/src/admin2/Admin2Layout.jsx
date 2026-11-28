@@ -1,20 +1,35 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, Calendar, Home, Shield, Sparkles } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Calendar,
+  CalendarOff,
+  ClipboardList,
+  FileSpreadsheet,
+  FileText,
+  GraduationCap,
+  Home,
+  LayoutDashboard,
+  Shield,
+  Sparkles,
+  UserCheck,
+  Users,
+} from "lucide-react";
 import "./Admin2.css";
 import JaagoBg from "./JaagoBg";
 
-const links = [
-  ["/admin2/dashboard", "Dashboard"],
-  ["/admin2/overview", "Overview"],
-  ["/admin2/school-day-status", "Day Status"],
-  ["/admin2/holidays", "Holidays"],
-  ["/admin2/students", "Students"],
-  ["/admin2/volunteers", "Volunteers"],
-  ["/admin2/roster", "Registered Volunteers"],
-  ["/admin2/caution", "Caution"],
-  ["/admin2/access-requests", "Requests"],
-  ["/admin2/assignments", "Assignments"],
-  ["/admin2/daily-png", "Daily PNG"],
+const navItems = [
+  { to: "/admin2/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/admin2/overview", label: "Overview", icon: ClipboardList },
+  { to: "/admin2/school-day-status", label: "Day Status", icon: Calendar },
+  { to: "/admin2/holidays", label: "Holidays", icon: CalendarOff },
+  { to: "/admin2/students", label: "Students", icon: GraduationCap },
+  { to: "/admin2/volunteers", label: "Volunteers", icon: Users },
+  { to: "/admin2/roster", label: "Registered Volunteers", icon: UserCheck },
+  { to: "/admin2/caution", label: "Caution", icon: AlertTriangle },
+  { to: "/admin2/access-requests", label: "Requests", icon: Shield },
+  { to: "/admin2/assignments", label: "Assignments", icon: FileSpreadsheet },
+  { to: "/admin2/daily-png", label: "Daily PNG", icon: FileText },
 ];
 
 export default function Admin2Layout() {
@@ -41,7 +56,7 @@ export default function Admin2Layout() {
               School calendar, volunteer duty allocations, student records, and performance metrics
             </p>
           </div>
-          <div className="flex flex-col items-end gap-1.5">
+          <div className="flex flex-col items-end gap-2">
             <div className="admin2-date">
               {new Date().toLocaleDateString("en-GB", {
                 weekday: "short",
@@ -52,17 +67,23 @@ export default function Admin2Layout() {
             </div>
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#e3d9c7] bg-[#fbf9f4] px-3 py-1 text-xs font-bold text-[#0f4d33] transition-colors hover:bg-[#edfbf3]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,77,51,0.2)] bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f4d33] shadow-2xs transition-all hover:bg-[#edfbf3] hover:shadow-xs active:scale-95"
             >
-              <Home className="h-3 w-3" /> Home
+              <Home className="h-3.5 w-3.5" /> Portal Home
             </Link>
           </div>
         </header>
 
         <nav className="admin2-nav" aria-label="Admin 2 navigation">
-          {links.map(([to, label]) => (
-            <Link key={to} to={to} activeProps={{ className: "active" }}>
-              {label}
+          {navItems.map(({ to, label, icon: Icon }) => (
+            <Link
+              key={to}
+              to={to}
+              activeProps={{ className: "active" }}
+              className="inline-flex items-center gap-2"
+            >
+              <Icon className="h-3.5 w-3.5 shrink-0" />
+              <span>{label}</span>
             </Link>
           ))}
         </nav>

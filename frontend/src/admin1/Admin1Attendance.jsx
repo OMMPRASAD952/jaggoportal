@@ -310,9 +310,17 @@ function Admin1Attendance() {
         <JaagoBg />
         <div className="toolkit-header">
           <img className="toolkit-logo" src="/jaago-attendance-logo.jpeg" alt="Jaago" />
-          <div>
-            <p className="toolkit-eyebrow">Admin 1</p>
-            <h1 className="toolkit-title">Attendance</h1>
+          <div className="toolkit-brand">
+            <p className="toolkit-eyebrow">Admin 1 Operations</p>
+            <h1 className="toolkit-title">Attendance Management</h1>
+          </div>
+          <div className="toolkit-session">
+            <Link to="/" className="end-session-btn" style={{ textDecoration: "none" }}>
+              Portal Home
+            </Link>
+            <Link to="/admin1/history" className="end-session-btn" style={{ textDecoration: "none" }}>
+              Session History
+            </Link>
           </div>
         </div>
         {message && <p className="toolkit-message">{message}</p>}

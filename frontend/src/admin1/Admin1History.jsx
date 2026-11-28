@@ -53,7 +53,10 @@ export default function Admin1History() {
           <h1 className="toolkit-title">Attendance History</h1>
         </div>
         <div className="toolkit-session">
-          <Link to="/admin1/attendance-dashboard" className="end-session-btn">
+          <Link to="/" className="end-session-btn" style={{ textDecoration: "none" }}>
+            Portal Home
+          </Link>
+          <Link to="/admin1/attendance-dashboard" className="end-session-btn" style={{ textDecoration: "none" }}>
             Back to today
           </Link>
         </div>

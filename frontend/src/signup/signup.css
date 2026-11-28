@@ -1,59 +1,95 @@
-/* Unified Jaago Signup & Onboarding Styling */
+/* Unified Jaago Signup & Onboarding Styling — 21st.dev inspired */
 
 * {
   box-sizing: border-box;
 }
 
-.signup-page {
+.signup-page,
+.student-signup-page {
   min-height: 100vh;
   position: relative;
   overflow-x: hidden;
   background:
-    radial-gradient(circle at 10% 15%, rgba(200, 155, 60, 0.05), transparent 45%),
-    radial-gradient(circle at 90% 85%, rgba(15, 77, 51, 0.06), transparent 50%),
+    radial-gradient(circle at 10% 15%, rgba(200, 155, 60, 0.07), transparent 45%),
+    radial-gradient(circle at 90% 85%, rgba(15, 77, 51, 0.08), transparent 50%),
     linear-gradient(175deg, #fbf9f4 0%, #f6f2e9 50%, #efe8d8 100%);
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 40px 20px;
+  padding: 44px 20px;
 }
 
-.signup-card {
+.signup-card,
+.student-signup-card {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   width: 100%;
-  max-width: 680px;
-  background: #ffffff;
-  padding: 40px;
-  border: 1px solid #e3d9c7;
-  border-radius: 20px;
+  max-width: 760px;
+  background: rgba(255, 255, 255, 0.98);
+  padding: 44px;
+  border: 1px solid rgba(15, 77, 51, 0.12);
+  border-radius: 24px;
   box-shadow:
-    0 12px 36px -10px rgba(15, 62, 40, 0.12),
-    0 2px 8px -2px rgba(15, 62, 40, 0.04);
+    0 24px 60px -12px rgba(15, 62, 40, 0.12),
+    0 8px 24px -4px rgba(15, 62, 40, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+  backdrop-filter: blur(12px);
+  animation: signup-card-enter 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.signup-header {
+@keyframes signup-card-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Elegant top accent line */
+.signup-card::before,
+.student-signup-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 28px;
+  right: 28px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, #0f4d33 0%, #c89b3c 50%, #0f4d33 100%);
+  opacity: 0.9;
+}
+
+.signup-header,
+.student-signup-header {
   text-align: center;
-  margin-bottom: 28px;
+  margin-bottom: 30px;
 }
 
-.signup-header h1 {
+.signup-header h1,
+.student-signup-header h1 {
   margin: 0 0 8px;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 28px;
+  font-weight: 800;
   color: #1b2d24;
+  letter-spacing: -0.01em;
 }
 
-.signup-header p {
+.signup-header p,
+.student-signup-header p {
   margin: 0;
   font-size: 14px;
   color: #596a60;
+  line-height: 1.5;
 }
 
 .signup-form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 
 .form-group {
@@ -64,36 +100,53 @@
 }
 
 .form-group label {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 700;
   color: #1b2d24;
+  letter-spacing: 0.01em;
 }
 
 .form-group input,
 .form-group select,
 .form-group textarea {
   width: 100%;
-  padding: 11px 14px;
+  padding: 11px 15px;
   border: 1px solid #ded3c1;
-  border-radius: 10px;
-  background: #fffdfa;
+  border-radius: 12px;
+  background: #fdfbf7;
   font-size: 14px;
   color: #1b2d24;
   outline: none;
-  transition: all 0.18s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02) inset;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.form-group input:hover,
+.form-group select:hover,
+.form-group textarea:hover {
+  border-color: #c4b69f;
+  background: #ffffff;
 }
 
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
   border-color: #0f4d33;
-  box-shadow: 0 0 0 3px rgba(15, 77, 51, 0.15);
+  box-shadow:
+    0 0 0 3px rgba(15, 77, 51, 0.15),
+    0 1px 2px rgba(0, 0, 0, 0.02) inset;
   background: #ffffff;
 }
 
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #8c9b91;
+}
+
 .form-group small {
-  color: #64748b;
+  color: #596a60;
   font-size: 12px;
+  margin-top: 3px;
 }
 
 .field-help {
@@ -102,11 +155,12 @@
   font-size: 13px;
 }
 
+/* Modern Day Checkbox Chips */
 .days-container {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: 10px;
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .day-checkbox {
@@ -114,23 +168,42 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
+  font-weight: 600;
   color: #1b2d24;
-  background: #fbf9f4;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid #e3d9c7;
+  background: #fdfbf7;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #e3d9c7;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
 }
 
 .day-checkbox:hover {
-  background: #f3ece0;
+  background: #ffffff;
   border-color: #0f4d33;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 77, 51, 0.08);
 }
 
+.day-checkbox input[type="checkbox"] {
+  accent-color: #0f4d33;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.day-checkbox.selected {
+  background: #edfbf3;
+  border-color: #0f4d33;
+  color: #0f4d33;
+  font-weight: 700;
+}
+
+/* Primary Action Button */
 .signup-button {
   width: 100%;
-  padding: 13px;
+  padding: 13px 20px;
   border: 1px solid #0d422c;
   border-radius: 12px;
   background: linear-gradient(135deg, #0f4d33 0%, #166534 100%);
@@ -138,180 +211,145 @@
   font-weight: 700;
   font-size: 15px;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(15, 77, 51, 0.25);
-  transition: all 0.18s ease;
+  box-shadow:
+    0 4px 14px rgba(15, 77, 51, 0.25),
+    0 1px 2px rgba(255, 255, 255, 0.2) inset;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
 }
 
 .signup-button:hover:not(:disabled) {
   background: linear-gradient(135deg, #135c3d 0%, #1a7a40 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(15, 77, 51, 0.35);
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 22px rgba(15, 77, 51, 0.35),
+    0 1px 2px rgba(255, 255, 255, 0.3) inset;
+}
+
+.signup-button:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  box-shadow: 0 2px 8px rgba(15, 77, 51, 0.25);
 }
 
 .signup-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  transform: none;
 }
 
-.student-signup-page {
-  min-height: 100vh;
-  position: relative;
-  overflow-x: hidden;
-  background:
-    radial-gradient(circle at 10% 15%, rgba(200, 155, 60, 0.05), transparent 45%),
-    radial-gradient(circle at 90% 85%, rgba(15, 77, 51, 0.06), transparent 50%),
-    linear-gradient(175deg, #fbf9f4 0%, #f6f2e9 50%, #efe8d8 100%);
+/* Segmented Control Tabs (Used in Student Hub / Onboarding) */
+.jaago-tab-nav {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 40px 20px;
-}
-
-.student-signup-card {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 680px;
-  background: #ffffff;
-  padding: 40px;
+  background: #f4efe6;
+  padding: 4px;
+  border-radius: 14px;
   border: 1px solid #e3d9c7;
-  border-radius: 20px;
-  box-shadow:
-    0 12px 36px -10px rgba(15, 62, 40, 0.12),
-    0 2px 8px -2px rgba(15, 62, 40, 0.04);
-}
-
-.student-signup-header {
-  text-align: center;
+  gap: 4px;
   margin-bottom: 24px;
 }
 
-.student-signup-header h1 {
-  margin: 0 0 6px;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 28px;
-  color: #1b2d24;
-}
-
-.student-signup-header p {
-  margin: 0;
-  font-size: 14px;
-  color: #596a60;
-}
-
-.auto-roll-info {
-  padding: 16px;
-  border-radius: 12px;
-  background: #fbf9f4;
-  border: 1px dashed #d4a338;
-  display: flex;
+.jaago-tab-btn {
+  flex: 1;
+  display: inline-flex;
   align-items: center;
-  gap: 14px;
-}
-
-.auto-roll-info span {
-  font-size: 13px;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: none;
+  background: transparent;
   color: #596a60;
-}
-
-.auto-roll-info strong {
-  font-size: 14px;
-  color: #0f4d33;
-}
-
-.auto-roll-info small {
-  font-size: 12px;
-  color: #8f6515;
-  background: #fdf2d7;
-  padding: 2px 8px;
-  border-radius: 6px;
-}
-
-.student-register-button {
-  width: 100%;
-  border: 1px solid #0d422c;
-  padding: 13px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #0f4d33 0%, #166534 100%);
-  color: white;
-  font-weight: 700;
-  font-size: 15px;
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(15, 77, 51, 0.25);
-  transition: all 0.18s ease;
-}
-
-.student-register-button:hover:not(:disabled) {
-  background: linear-gradient(135deg, #135c3d 0%, #1a7a40 100%);
-  transform: translateY(-1px);
-}
-
-.student-register-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.student-success {
-  text-align: center;
-  padding: 10px 0;
-}
-
-.student-success h2 {
-  font-family: Georgia, "Times New Roman", serif;
-  color: #0f4d33;
-  margin-bottom: 16px;
-}
-
-.roll-number-box {
-  margin: 22px 0;
-  padding: 24px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #edfbf3 0%, #fef9ed 100%);
-  border: 2px solid #bcf0da;
-}
-
-.roll-number-box span {
-  display: block;
   font-size: 13px;
   font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.jaago-tab-btn:hover:not(.active) {
+  color: #1b2d24;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.jaago-tab-btn.active {
+  background: #ffffff;
+  color: #0f4d33;
+  box-shadow: 0 2px 8px rgba(15, 62, 40, 0.08);
+}
+
+/* Success Card Styling */
+.signup-success-card {
+  border-radius: 18px;
+  border: 1.5px solid #bcf0da;
+  background: linear-gradient(145deg, #edfbf3 0%, #f7fdf9 100%);
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 10px 24px -6px rgba(3, 84, 63, 0.08);
+}
+
+.signup-success-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1.5px solid #0f4d33;
+  color: #0f4d33;
+  font-family: monospace;
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(15, 77, 51, 0.1);
+}
+
+/* History / Leaderboard Table */
+.jaago-subtable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid #e3d9c7;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.jaago-subtable th {
+  background: #fbf9f4;
+  padding: 10px 14px;
+  font-size: 11.5px;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #0f4d33;
-  margin-bottom: 6px;
-}
-
-.roll-number-box strong {
-  display: block;
-  font-family: "Courier New", Courier, monospace;
-  font-size: 38px;
-  letter-spacing: 4px;
-  color: #0f4d33;
-}
-
-.roll-info {
   color: #596a60;
-  font-size: 13px;
+  border-bottom: 1px solid #e3d9c7;
+  text-align: left;
 }
 
-.error-message {
-  margin-bottom: 16px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: #fdf2f2;
-  border: 1px solid #f8b4b4;
-  color: #9b1c1c;
+.jaago-subtable td {
+  padding: 11px 14px;
   font-size: 13px;
+  color: #1b2d24;
+  border-bottom: 1px solid #f1ebd8;
 }
 
-@media (max-width: 600px) {
+.jaago-subtable tr:last-child td {
+  border-bottom: none;
+}
+
+.jaago-subtable tr:hover td {
+  background: rgba(15, 77, 51, 0.02);
+}
+
+@media (max-width: 640px) {
   .signup-card,
   .student-signup-card {
-    padding: 24px 18px;
+    padding: 28px 18px;
+    border-radius: 20px;
   }
-  .student-signup-header h1 {
-    font-size: 24px;
-  }
-  .roll-number-box strong {
-    font-size: 28px;
+  .days-container {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
