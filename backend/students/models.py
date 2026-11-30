@@ -207,3 +207,126 @@ class StudentXPTransaction(models.Model):
             f"{self.points} XP - "
             f"{self.source}"
         )
+
+
+class StudentAccountStatus(models.Model):
+    STATUS_CHOICES = [
+        ("ACTIVE", "Active"),
+        ("REMOVED", "Removed"),
+    ]
+
+    student = models.OneToOneField(
+        Student,
+        on_delete=models.PROTECT,
+        related_name="account_status",
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="ACTIVE",
+    )
+
+    removed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    removed_by = models.ForeignKey(
+        "auth.User",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="removed_students",
+    )
+
+    removal_reason = models.TextField(
+        blank=True,
+        default="",
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
+
+    def __str__(self):
+        return f"{self.student.roll_no} - {self.status}"
+
+
+class StudentRegistrationReview(models.Model):
+    STATUS_CHOICES = [
+        ("PENDING", "Pending Review"),
+        ("APPROVED", "Approved"),
+        ("REJECTED", "Rejected"),
+    ]
+
+    name = models.CharField(
+        max_length=150,
+    )
+
+    student_class = models.CharField(
+        max_length=3,
+        choices=Student.CLASS_CHOICES,
+    )
+
+    school_name = models.CharField(
+        max_length=200,
+    )
+
+    matched_student = models.ForeignKey(
+        Student,
+        on_delete=models.PROTECT,
+        related_name="matched_registration_reviews",
+    )
+
+    match_reasons = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Details of why this registration was flagged for review",
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="PENDING",
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    decided_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    decided_by = models.ForeignKey(
+        "auth.User",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="decided_student_registration_reviews",
+    )
+
+    decision_reason = models.TextField(
+        blank=True,
+        default="",
+    )
+
+    created_student = models.OneToOneField(
+        Student,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="originating_review",
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["status"]),
+            models.Index(fields=["created_at"]),
+        ]
+
+    def __str__(self):
+        return f"Review #{self.id} - {self.name} ({self.status})"

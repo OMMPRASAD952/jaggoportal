@@ -1,14 +1,18 @@
 import io
+import logging
 import os
 import textwrap
+
+logger = logging.getLogger(__name__)
 from datetime import timedelta
 from django.shortcuts import get_object_or_404
 from django.core.mail import EmailMessage
 from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
-from django.http import HttpResponse
+from django.http import FileResponse, Http404, HttpResponse
 from django.conf import settings
+from django.db import models
 import resend
 import base64
 
@@ -29,10 +33,17 @@ from attendance.models import (
     StudentAttendance,
     VolunteerAttendance,
 )
-from students.models import Student
+from students.models import (
+    Student,
+    StudentAccountStatus,
+    StudentRegistrationReview,
+)
+from students.serializers import StudentRegistrationReviewSerializer
+from students.utils import generate_student_roll_no
 from teachers.models import Teacher
 
 from .models import (
+    AssignmentModule,
     DailySchoolStatus,
     VolunteerAccountStatus,
     VolunteerAccessRequest,
@@ -42,6 +53,8 @@ from .models import (
 )
 from .serializers import (
     AccessRequestSerializer,
+    AssignmentModuleSerializer,
+    AssignmentModuleSummarySerializer,
     DailySchoolStatusSerializer,
     ManualXPSerializer,
     SendAssignmentSerializer,
@@ -430,6 +443,11 @@ class SendAssignmentView(Admin2BaseView):
         # Save first so uploaded files are available.
         assignment.save()
 
+        # Link reusable modules from module library
+        selected_modules = serializer.validated_data.get("module_ids", [])
+        if selected_modules:
+            assignment.modules.set(selected_modules)
+
         class_name = (
             assignment.get_assigned_class_display()
         )
@@ -441,6 +459,12 @@ class SendAssignmentView(Admin2BaseView):
             f"{class_name}"
         )
 
+        # Build teaching / checking modules text
+        module_titles = [m.title for m in assignment.modules.all()]
+        if assignment.attachment:
+            module_titles.insert(0, os.path.basename(assignment.attachment.name))
+        modules_display = ", ".join(module_titles) if module_titles else "Not provided"
+
         body = (
             f"Hello {volunteer.name},\n\n"
             "You have been assigned the following task "
@@ -449,8 +473,7 @@ class SendAssignmentView(Admin2BaseView):
             f"Task: {task_name}\n\n"
             "Instruction / Details:\n"
             f"{assignment.instruction or 'No additional instructions.'}\n\n"
-            "Teaching / Checking Module: "
-            f"{os.path.basename(assignment.attachment.name) if assignment.attachment else 'Not provided'}\n"
+            f"Teaching / Checking Module: {modules_display}\n"
             "Homework: "
             f"{os.path.basename(assignment.homework_attachment.name) if assignment.homework_attachment else 'Not provided'}\n\n"
             "Please follow the assigned instructions.\n\n"
@@ -475,7 +498,7 @@ class SendAssignmentView(Admin2BaseView):
 
             attachments = []
 
-            # Teaching / Checking module
+            # Ad-hoc module attachment
             if assignment.attachment:
                 with assignment.attachment.open("rb") as file:
                     attachments.append(
@@ -486,6 +509,17 @@ class SendAssignmentView(Admin2BaseView):
                             "content": base64.b64encode(file.read()).decode("utf-8"),
                         }
                     )
+
+            # Reusable modules from module library
+            for mod in assignment.modules.all():
+                if mod.file:
+                    with mod.file.open("rb") as file:
+                        attachments.append(
+                            {
+                                "filename": mod.filename or os.path.basename(mod.file.name),
+                                "content": base64.b64encode(file.read()).decode("utf-8"),
+                            }
+                        )
 
             # Homework
             if assignment.homework_attachment:
@@ -571,6 +605,7 @@ class SendAssignmentView(Admin2BaseView):
             # EMAIL FAILED
             # Assignment remains saved.
             # ---------------------------------------------------------
+            logger.error("Failed to send assignment email: %s", exc, exc_info=True)
 
             assignment.email_status = "FAILED"
             assignment.email_error = str(exc)
@@ -589,7 +624,10 @@ class SendAssignmentView(Admin2BaseView):
                         "email could not be sent."
                     ),
                     "email_status": "FAILED",
-                    "error": str(exc),
+                    "error": (
+                        "The assignment email could not be delivered to the volunteer. "
+                        "You can retry sending from the assignment dashboard."
+                    ),
                     "assignment": (
                         VolunteerAssignmentSerializer(
                             assignment,
@@ -1198,12 +1236,10 @@ class AssignmentExcelExportView(Admin2BaseView):
         )
         return response
 
-class RetryAssignmentEmailView(APIView):
-    permission_classes = [IsAdmin2]
-
+class RetryAssignmentEmailView(Admin2BaseView):
     def post(self, request, assignment_id):
         assignment = get_object_or_404(
-            VolunteerAssignment.objects.select_related("volunteer"),
+            VolunteerAssignment.objects.select_related("volunteer").prefetch_related("modules"),
             id=assignment_id,
         )
 
@@ -1232,6 +1268,9 @@ class RetryAssignmentEmailView(APIView):
                     "detail": (
                         "Only failed assignments can be retried."
                     ),
+                    "error": (
+                        "Only failed assignments can be retried."
+                    ),
                     "email_status": assignment.email_status,
                 },
                 status=status.HTTP_400_BAD_REQUEST,
@@ -1248,6 +1287,11 @@ class RetryAssignmentEmailView(APIView):
             f"{class_name}"
         )
 
+        module_titles = [m.title for m in assignment.modules.all()]
+        if assignment.attachment:
+            module_titles.insert(0, os.path.basename(assignment.attachment.name))
+        modules_display = ", ".join(module_titles) if module_titles else "Not provided"
+
         body = (
             f"Hello {volunteer.name},\n\n"
             "This is a retry of your volunteer assignment.\n\n"
@@ -1257,8 +1301,7 @@ class RetryAssignmentEmailView(APIView):
             f"Task: {task_name}\n\n"
             "Instruction / Details:\n"
             f"{assignment.instruction or 'No additional instructions.'}\n\n"
-            "Teaching / Checking Module: "
-            f"{os.path.basename(assignment.attachment.name) if assignment.attachment else 'Not provided'}\n"
+            f"Teaching / Checking Module: {modules_display}\n"
             "Homework: "
             f"{os.path.basename(assignment.homework_attachment.name) if assignment.homework_attachment else 'Not provided'}\n\n"
             "Please follow the assigned instructions.\n\n"
@@ -1281,7 +1324,7 @@ class RetryAssignmentEmailView(APIView):
             # -----------------------------------------------------
             attachments = []
 
-            # Teaching / checking module
+            # Ad-hoc module attachment
             if assignment.attachment:
                 with assignment.attachment.open("rb") as file:
                     attachments.append(
@@ -1292,6 +1335,17 @@ class RetryAssignmentEmailView(APIView):
                             "content": base64.b64encode(file.read()).decode("utf-8"),
                         }
                     )
+
+            # Reusable modules from module library
+            for mod in assignment.modules.all():
+                if mod.file:
+                    with mod.file.open("rb") as file:
+                        attachments.append(
+                            {
+                                "filename": mod.filename or os.path.basename(mod.file.name),
+                                "content": base64.b64encode(file.read()).decode("utf-8"),
+                            }
+                        )
 
             # Homework
             if assignment.homework_attachment:
@@ -1370,6 +1424,12 @@ class RetryAssignmentEmailView(APIView):
             # -----------------------------------------------------
             # Mark email as FAILED
             # -----------------------------------------------------
+            logger.error(
+                "Failed to retry assignment email for assignment %s: %s",
+                assignment.id,
+                exc,
+                exc_info=True,
+            )
             assignment.email_status = "FAILED"
             assignment.email_error = str(exc)
 
@@ -1391,8 +1451,384 @@ class RetryAssignmentEmailView(APIView):
                         "could not be sent."
                     ),
                     "email_status": "FAILED",
-                    "error": str(exc),
+                    "error": (
+                        "The assignment email could not be delivered to the volunteer. "
+                        "Please verify server settings or retry later."
+                    ),
                     "assignment_id": assignment.id,
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+
+# ============================================================
+# CHG-006: STUDENT REMOVAL & REGISTRATION REVIEW VIEWS
+# ============================================================
+
+class RemoveStudentView(Admin2BaseView):
+    """
+    Remove a student from active participation.
+    Retains all historical data, roll numbers, attendance, homework, and XP.
+    Requires Admin 2 permission and a valid removal reason.
+    """
+
+    @transaction.atomic
+    def post(self, request, student_id):
+        student = Student.objects.filter(id=student_id).first()
+
+        if not student:
+            return Response(
+                {"detail": "Student not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        reason = str(request.data.get("reason", "")).strip()
+        if not reason:
+            return Response(
+                {"detail": "A removal reason is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        account_status, _ = StudentAccountStatus.objects.get_or_create(
+            student=student,
+        )
+
+        account_status.status = "REMOVED"
+        account_status.removed_at = timezone.now()
+        account_status.removed_by = request.user
+        account_status.removal_reason = reason
+        account_status.save()
+
+        return Response(
+            {
+                "message": "Student removed successfully.",
+                "status": "REMOVED",
+                "student_id": student.id,
+                "roll_no": student.roll_no,
+                "removed_at": account_status.removed_at,
+                "removal_reason": account_status.removal_reason,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class StudentRegistrationReviewListView(Admin2BaseView):
+    """
+    List student registration review records for Admin 2 inspection.
+    Supports filtering by status (e.g. ?status=PENDING, ?status=APPROVED, ?status=REJECTED, ?status=ALL).
+    """
+
+    def get(self, request):
+        status_param = request.query_params.get("status", "").strip().upper()
+
+        reviews = (
+            StudentRegistrationReview.objects
+            .select_related(
+                "matched_student",
+                "decided_by",
+                "created_student",
+            )
+            .order_by("-created_at")
+        )
+
+        if status_param and status_param != "ALL":
+            reviews = reviews.filter(status=status_param)
+
+        serializer = StudentRegistrationReviewSerializer(reviews, many=True)
+
+        return Response(
+            {
+                "count": reviews.count(),
+                "reviews": serializer.data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class ApproveStudentRegistrationReviewView(Admin2BaseView):
+    """
+    Approve a pending student registration review.
+    Atomically generates a unique roll number, creates the Student record,
+    activates StudentAccountStatus, and records the Admin 2 audit log.
+    """
+
+    @transaction.atomic
+    def post(self, request, review_id):
+        review = (
+            StudentRegistrationReview.objects
+            .select_for_update()
+            .filter(id=review_id)
+            .first()
+        )
+
+        if not review:
+            return Response(
+                {"detail": "Registration review record not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        if review.status != "PENDING":
+            return Response(
+                {
+                    "detail": (
+                        f"This review has already been decided ({review.status})."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        decision_reason = str(request.data.get("reason", "")).strip() or "Approved by Admin 2."
+
+        # Atomically issue roll number and create Student
+        roll_no = generate_student_roll_no(review.student_class)
+        student = Student.objects.create(
+            name=review.name,
+            student_class=review.student_class,
+            school_name=review.school_name,
+            roll_no=roll_no,
+        )
+
+        StudentAccountStatus.objects.create(
+            student=student,
+            status="ACTIVE",
+        )
+
+        review.status = "APPROVED"
+        review.decided_at = timezone.now()
+        review.decided_by = request.user
+        review.decision_reason = decision_reason
+        review.created_student = student
+        review.save(
+            update_fields=[
+                "status",
+                "decided_at",
+                "decided_by",
+                "decision_reason",
+                "created_student",
+            ]
+        )
+
+        return Response(
+            {
+                "message": "Student registration approved successfully.",
+                "student": {
+                    "id": student.id,
+                    "roll_no": student.roll_no,
+                    "name": student.name,
+                    "student_class": student.student_class,
+                    "group": student.group,
+                    "school_name": student.school_name,
+                },
+                "review": StudentRegistrationReviewSerializer(review).data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class RejectStudentRegistrationReviewView(Admin2BaseView):
+    """
+    Reject a pending student registration review.
+    Does NOT issue a roll number and does NOT create a Student record.
+    Records the decision reason and Admin 2 audit log.
+    """
+
+    @transaction.atomic
+    def post(self, request, review_id):
+        review = (
+            StudentRegistrationReview.objects
+            .select_for_update()
+            .filter(id=review_id)
+            .first()
+        )
+
+        if not review:
+            return Response(
+                {"detail": "Registration review record not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        if review.status != "PENDING":
+            return Response(
+                {
+                    "detail": (
+                        f"This review has already been decided ({review.status})."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        decision_reason = str(request.data.get("reason", "")).strip()
+        if not decision_reason:
+            return Response(
+                {"detail": "A rejection reason is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        review.status = "REJECTED"
+        review.decided_at = timezone.now()
+        review.decided_by = request.user
+        review.decision_reason = decision_reason
+        review.save(
+            update_fields=[
+                "status",
+                "decided_at",
+                "decided_by",
+                "decision_reason",
+            ]
+        )
+
+        return Response(
+            {
+                "message": "Student registration rejected.",
+                "status": "REJECTED",
+                "review": StudentRegistrationReviewSerializer(review).data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class AssignmentModuleListView(Admin2BaseView):
+    parser_classes = [
+        MultiPartParser,
+        FormParser,
+        JSONParser,
+    ]
+
+    def get(self, request):
+        modules = AssignmentModule.objects.filter(
+            is_active=True
+        ).select_related("subject", "created_by")
+
+        target_class = request.query_params.get("target_class")
+        if target_class:
+            modules = modules.filter(target_class=target_class)
+
+        subject_id = request.query_params.get("subject")
+        if subject_id:
+            modules = modules.filter(subject_id=subject_id)
+
+        search = request.query_params.get("search")
+        if search:
+            search = search.strip()
+            modules = modules.filter(
+                models.Q(title__icontains=search)
+                | models.Q(description__icontains=search)
+                | models.Q(filename__icontains=search)
+            )
+
+        serializer = AssignmentModuleSerializer(
+            modules,
+            many=True,
+            context={"request": request},
+        )
+        return Response(
+            {
+                "count": modules.count(),
+                "modules": serializer.data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    @transaction.atomic
+    def post(self, request):
+        serializer = AssignmentModuleSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+        module = serializer.save(created_by=request.user)
+        return Response(
+            {
+                "message": "Module uploaded successfully.",
+                "module": AssignmentModuleSerializer(
+                    module,
+                    context={"request": request},
+                ).data,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class AssignmentModuleDetailView(Admin2BaseView):
+    parser_classes = [
+        MultiPartParser,
+        FormParser,
+        JSONParser,
+    ]
+
+    def get_object(self, module_id):
+        module = (
+            AssignmentModule.objects.filter(
+                id=module_id,
+                is_active=True,
+            )
+            .select_related("subject", "created_by")
+            .first()
+        )
+        if not module:
+            raise Http404("Module not found.")
+        return module
+
+    def get(self, request, module_id):
+        module = self.get_object(module_id)
+        serializer = AssignmentModuleSerializer(
+            module,
+            context={"request": request},
+        )
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def patch(self, request, module_id):
+        module = self.get_object(module_id)
+        serializer = AssignmentModuleSerializer(
+            module,
+            data=request.data,
+            partial=True,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+        updated = serializer.save()
+        return Response(
+            {
+                "message": "Module updated successfully.",
+                "module": AssignmentModuleSerializer(
+                    updated,
+                    context={"request": request},
+                ).data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    def delete(self, request, module_id):
+        module = self.get_object(module_id)
+        # Soft delete preserves relational integrity with historical assignments
+        module.is_active = False
+        module.save(update_fields=["is_active", "updated_at"])
+        return Response(
+            {"message": "Module deleted successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+
+class AssignmentModuleDownloadView(Admin2BaseView):
+    def get(self, request, module_id):
+        module = AssignmentModule.objects.filter(id=module_id).first()
+        if not module or not module.file:
+            return Response(
+                {"detail": "Module file not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        try:
+            file_handle = module.file.open("rb")
+            download_name = module.filename or os.path.basename(module.file.name)
+            response = FileResponse(
+                file_handle,
+                as_attachment=True,
+                filename=download_name,
+            )
+            return response
+        except FileNotFoundError:
+            return Response(
+                {"detail": "File not found on storage server."},
+                status=status.HTTP_404_NOT_FOUND,
             )

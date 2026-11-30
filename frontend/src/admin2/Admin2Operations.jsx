@@ -258,9 +258,28 @@ export function Admin2Assignments() {
                         <>
                           {" "}
                           <a href={getMediaUrl(r.attachment)} target="_blank" rel="noreferrer">
-                            📎 module
+                            📎 file
                           </a>
                         </>
+                      )}
+                      {r.modules && r.modules.length > 0 && (
+                        <div style={{ marginTop: 4, display: "flex", flexWrap: "wrap", gap: 4 }}>
+                          {r.modules.map((m) => (
+                            <span
+                              key={m.id}
+                              style={{
+                                fontSize: "0.8em",
+                                background: "#edfbf3",
+                                color: "#0f4d33",
+                                padding: "2px 6px",
+                                borderRadius: 4,
+                                border: "1px solid rgba(15,77,51,0.2)",
+                              }}
+                            >
+                              📚 {m.title}
+                            </span>
+                          ))}
+                        </div>
                       )}
                       {r.homework_attachment && (
                         <>

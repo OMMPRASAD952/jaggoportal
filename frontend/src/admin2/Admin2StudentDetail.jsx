@@ -112,6 +112,11 @@ export default function Admin2StudentDetail() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
+  // Student removal state
+  const [removeReason, setRemoveReason] = useState("");
+  const [removeNotice, setRemoveNotice] = useState("");
+  const [removeLoading, setRemoveLoading] = useState(false);
+
   // Independent XP History state
   const [xpData, setXpData] = useState(null);
   const [xpLoading, setXpLoading] = useState(true);
@@ -164,25 +169,47 @@ export default function Admin2StudentDetail() {
     fetchXpHistory(id);
   };
 
+  const fetchStudentHistory = useCallback(async (targetId) => {
+    if (!targetId) return;
+    setLoading(true);
+    setError("");
+    try {
+      const response = await API.get(`/students/${targetId}/14-day-history/`);
+      setData(response.data);
+    } catch (err) {
+      setError(err?.response?.data?.error || "Unable to load this student's record.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setLoading(true);
-      setError("");
-      try {
-        const response = await API.get(`/students/${id}/14-day-history/`);
-        if (!cancelled) setData(response.data);
-      } catch (err) {
-        if (!cancelled)
-          setError(err?.response?.data?.error || "Unable to load this student's record.");
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [id]);
+    fetchStudentHistory(id);
+  }, [id, fetchStudentHistory]);
+
+  const handleRemoveStudent = async (e) => {
+    e.preventDefault();
+    if (!removeReason.trim()) {
+      setRemoveNotice("Please enter a removal reason.");
+      return;
+    }
+    setRemoveNotice("");
+    setRemoveLoading(true);
+    try {
+      await API.post(`/admin2/students/${id}/remove/`, {
+        reason: removeReason.trim(),
+      });
+      setRemoveNotice("Student removed successfully.");
+      setRemoveReason("");
+      fetchStudentHistory(id);
+    } catch (err) {
+      setRemoveNotice(
+        err?.response?.data?.detail || "Unable to remove student."
+      );
+    } finally {
+      setRemoveLoading(false);
+    }
+  };
 
   if (loading) return <p>Loading…</p>;
   if (error || !data) return <p className="a2-note">{error || "Student not found."}</p>;
@@ -214,7 +241,12 @@ export default function Admin2StudentDetail() {
 
       <section className="a2-panel a2-profile">
         <div>
-          <h2>Student Profile</h2>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
+            <h2>Student Profile</h2>
+            <Badge tone={student.status === "REMOVED" ? "red" : "green"}>
+              {student.status || "ACTIVE"}
+            </Badge>
+          </div>
           <div className="a2-meta">
             <span>
               <strong>Name:</strong> {student.name}
@@ -232,6 +264,15 @@ export default function Admin2StudentDetail() {
               <strong>School:</strong> {student.school_name}
             </span>
           </div>
+          {student.status === "REMOVED" && (
+            <div className="a2-note" style={{ marginTop: 12, borderLeft: "3px solid var(--a2-red, #dc2626)" }}>
+              <strong>Removed Student Record:</strong> Removed on{" "}
+              {student.removed_at ? String(student.removed_at).slice(0, 10) : "—"}
+              {student.removal_reason ? ` — Reason: "${student.removal_reason}"` : ""}
+              {student.removed_by ? ` (by ${student.removed_by})` : ""}.
+              All historical records, attendance, and XP remain preserved.
+            </div>
+          )}
         </div>
       </section>
 
@@ -436,6 +477,60 @@ export default function Admin2StudentDetail() {
               </div>
             )}
           </>
+        )}
+      </section>
+
+      {/* Student Removal / Management Section */}
+      <section className="a2-panel" style={{ marginTop: 24 }}>
+        <div style={{ marginBottom: 16 }}>
+          <h3 style={{ margin: 0 }}>Student Removal & Status</h3>
+          <p style={{ margin: "4px 0 0", color: "var(--a2-muted)", fontSize: "14px" }}>
+            Remove this student from active attendance and operations. All historical data, homework, and XP are permanently preserved.
+          </p>
+        </div>
+
+        {student.status === "REMOVED" ? (
+          <div className="a2-note" style={{ borderLeft: "3px solid var(--a2-red, #dc2626)" }}>
+            <p style={{ margin: 0 }}>
+              <strong>Status: REMOVED</strong> — This student was removed from active roster on{" "}
+              {student.removed_at ? String(student.removed_at).slice(0, 10) : "—"}.
+            </p>
+            {student.removal_reason && (
+              <p style={{ margin: "6px 0 0" }}>
+                <strong>Reason:</strong> {student.removal_reason}
+              </p>
+            )}
+            <p style={{ margin: "6px 0 0", color: "var(--a2-muted)", fontSize: "13px" }}>
+              The student's attendance records, XP history, and roll number remain fully intact and cannot be re-registered without Admin 2 approval.
+            </p>
+          </div>
+        ) : (
+          <form className="a2-form-grid" onSubmit={handleRemoveStudent}>
+            <div className="a2-field full">
+              <label htmlFor="remove-student-reason">Removal reason (required)</label>
+              <input
+                id="remove-student-reason"
+                value={removeReason}
+                onChange={(e) => setRemoveReason(e.target.value)}
+                placeholder="Reason for removing this student"
+                required
+              />
+            </div>
+            <div>
+              <button
+                className="a2-button danger"
+                type="submit"
+                disabled={removeLoading || !removeReason.trim()}
+              >
+                {removeLoading ? "Removing…" : "Remove Student"}
+              </button>
+              {removeNotice && (
+                <span className="a2-success" role="status" style={{ marginLeft: 12 }}>
+                  {removeNotice}
+                </span>
+              )}
+            </div>
+          </form>
         )}
       </section>
     </>

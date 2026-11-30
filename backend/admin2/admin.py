@@ -1,6 +1,7 @@
 from django.contrib import admin
 
 from .models import (
+    AssignmentModule,
     DailySchoolStatus,
     VolunteerAccountStatus,
     VolunteerAccessRequest,
@@ -8,6 +9,32 @@ from .models import (
     VolunteerCaution,
     VolunteerXPTransaction,
 )
+
+
+@admin.register(AssignmentModule)
+class AssignmentModuleAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "title",
+        "target_class",
+        "subject",
+        "filename",
+        "file_size",
+        "is_active",
+        "created_by",
+        "created_at",
+    )
+    list_filter = (
+        "target_class",
+        "subject",
+        "is_active",
+        "created_at",
+    )
+    search_fields = (
+        "title",
+        "description",
+        "filename",
+    )
 
 
 @admin.register(DailySchoolStatus)

@@ -6,12 +6,14 @@ import {
   BookOpen,
   CalendarCheck,
   CheckCircle2,
+  ChevronDown,
   ClipboardList,
   GraduationCap,
   HeartHandshake,
   Linkedin,
   Menu,
   ShieldCheck,
+  Sparkles,
   Users,
   X,
 } from "lucide-react";
@@ -57,83 +59,145 @@ const developers: Developer[] = [
   },
 ];
 
-const portalChoices: {
+type RoleTheme = "amber" | "violet" | "emerald" | "blue";
+
+type PortalChoice = {
+  id: string;
   title: string;
-  tag: string;
   description: string;
   action: string;
+  shortAction?: string;
   to: string;
+  secondaryAction?: {
+    label: string;
+    shortLabel?: string;
+    to: string;
+  };
   icon: typeof GraduationCap;
-  theme: "forest" | "gold" | "emerald" | "amber";
+  theme: RoleTheme;
   highlights: string[];
   links: PortalLink[];
-}[] = [
+};
+
+const themeStyles: Record<
+  RoleTheme,
   {
-    title: "Student Portal",
-    tag: "Learner Gateway",
-    description:
-      "Register new learners, receive verified roll numbers, track attendance history, review daily homework, and follow student XP progress.",
-    highlights: [
-      "Verified Roll Number Generation",
-      "14-Day Attendance & Homework History",
-      "Gamified XP Progress & Badges",
-    ],
-    action: "Register as Student",
-    to: "/student/signup",
-    icon: GraduationCap,
-    theme: "forest",
-    links: [],
+    border: string;
+    borderHover: string;
+    topBar: string;
+    iconWrap: string;
+    checkColor: string;
+    primaryBtn: string;
+    secondaryBtn?: string;
+    linkColor: string;
+  }
+> = {
+  amber: {
+    border: "border-slate-200/90",
+    borderHover: "hover:border-amber-400",
+    topBar: "bg-amber-600",
+    iconWrap: "bg-amber-50 text-amber-700 border border-amber-200/80",
+    checkColor: "text-amber-600",
+    primaryBtn:
+      "bg-amber-600 hover:bg-amber-700 text-white shadow-xs focus-visible:ring-amber-500",
+    linkColor: "text-slate-500 hover:text-amber-800",
   },
-  {
-    title: "Volunteer Portal",
-    tag: "Teaching & Mentorship",
-    description:
-      "Sign in or register as a volunteer instructor. View today's teaching and checking assignments, launch work sessions, and record classroom progress.",
-    highlights: [
-      "Live Work Session Management",
-      "Classroom Teaching & Homework Checking",
-      "Special Duty Coverage & Substitutions",
-    ],
-    action: "Volunteer Sign Up",
-    to: "/teacher/signup",
-    icon: Users,
-    theme: "emerald",
-    links: [
-      { label: "Sign In", to: "/teacher/signin" },
-      { label: "Forgot password?", to: "/teacher/forgot-password" },
-    ],
+  violet: {
+    border: "border-slate-200/90",
+    borderHover: "hover:border-purple-400",
+    topBar: "bg-purple-600",
+    iconWrap: "bg-purple-50 text-purple-700 border border-purple-200/80",
+    checkColor: "text-purple-600",
+    primaryBtn:
+      "bg-purple-700 hover:bg-purple-800 text-white shadow-xs focus-visible:ring-purple-500",
+    linkColor: "text-slate-500 hover:text-purple-800",
   },
+  emerald: {
+    border: "border-slate-200/90",
+    borderHover: "hover:border-emerald-400",
+    topBar: "bg-[#0F4D33]",
+    iconWrap: "bg-emerald-50 text-[#0F4D33] border border-emerald-200/80",
+    checkColor: "text-emerald-700",
+    primaryBtn:
+      "bg-[#0F4D33] hover:bg-[#0a3825] text-white shadow-xs focus-visible:ring-emerald-500",
+    linkColor: "text-slate-500 hover:text-[#0F4D33]",
+  },
+  blue: {
+    border: "border-slate-200/90",
+    borderHover: "hover:border-blue-400",
+    topBar: "bg-blue-600",
+    iconWrap: "bg-blue-50 text-blue-700 border border-blue-200/80",
+    checkColor: "text-blue-600",
+    primaryBtn:
+      "bg-blue-600 hover:bg-blue-700 text-white shadow-xs focus-visible:ring-blue-500",
+    secondaryBtn:
+      "border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:border-blue-300 shadow-xs focus-visible:ring-blue-500",
+    linkColor: "text-slate-500 hover:text-blue-800",
+  },
+};
+
+const portalChoices: PortalChoice[] = [
   {
-    title: "Admin 1 Attendance",
-    tag: "Daily Operations",
-    description:
-      "Launch and supervise timed 10-minute attendance sessions, record student attendance by class cohort, and log volunteer classroom presence.",
+    id: "admin1",
+    title: "Admin 1",
+    description: "Manage attendance and daily class operations.",
     highlights: [
-      "Timed 10-Minute Attendance Sessions",
-      "LKG through Class 10 Cohort Tracking",
-      "Volunteer On-Duty Verification",
+      "10-Minute Attendance",
+      "Volunteer Presence",
     ],
     action: "Sign In as Admin 1",
     to: "/admin1/signin",
     icon: ClipboardList,
-    theme: "gold",
+    theme: "amber",
     links: [{ label: "Forgot password?", to: "/admin1/forgot-password" }],
   },
   {
-    title: "Admin 2 Management",
-    tag: "Executive & Roster",
-    description:
-      "Manage school calendar status, configure holidays & playing days, allocate volunteer duties, review cautions, and generate daily reports.",
+    id: "admin2",
+    title: "Admin 2",
+    description: "Manage school operations and volunteers.",
     highlights: [
-      "Academic Calendar & Holiday Configuration",
-      "Volunteer Duty & Assignment Rostering",
-      "Caution Records & Daily Report Exports",
+      "Calendar & Holidays",
+      "Volunteer Allocation",
     ],
     action: "Sign In as Admin 2",
     to: "/admin2/signin",
     icon: ShieldCheck,
-    theme: "amber",
+    theme: "violet",
     links: [{ label: "Forgot password?", to: "/admin2/forgot-password" }],
+  },
+  {
+    id: "student",
+    title: "Student",
+    description: "Register and track your learning progress.",
+    highlights: [
+      "Verified Registration",
+      "Attendance & XP",
+    ],
+    action: "Register Student",
+    to: "/student/signup",
+    icon: GraduationCap,
+    theme: "emerald",
+    links: [{ label: "Learner Registration Info", to: "/student/signup" }],
+  },
+  {
+    id: "volunteer",
+    title: "Volunteer",
+    description: "Teach students and support classroom activities.",
+    highlights: [
+      "Teaching & Homework",
+      "Substitute Duties",
+    ],
+    action: "Volunteer Sign In",
+    shortAction: "Sign In",
+    to: "/teacher/signin",
+    secondaryAction: {
+      label: "Join as Volunteer",
+      shortLabel: "Join",
+      to: "/teacher/signup",
+    },
+    icon: Users,
+    theme: "blue",
+    links: [{ label: "Forgot password?", to: "/teacher/forgot-password" }],
   },
 ];
 
@@ -216,12 +280,6 @@ function HomePage() {
               Home
             </a>
             <a
-              href="#roles"
-              className="text-sm font-semibold text-[oklch(0.25_0.04_150)] transition-colors hover:text-[oklch(0.38_0.11_155)]"
-            >
-              Role Portals
-            </a>
-            <a
               href="#about"
               className="text-sm font-semibold text-[oklch(0.25_0.04_150)] transition-colors hover:text-[oklch(0.38_0.11_155)]"
             >
@@ -272,13 +330,6 @@ function HomePage() {
                 Home
               </a>
               <a
-                href="#roles"
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-[oklch(0.25_0.04_150)] transition-colors hover:bg-[oklch(0.96_0.015_88)]"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Role Portals
-              </a>
-              <a
                 href="#about"
                 className="rounded-lg px-3 py-2 text-sm font-semibold text-[oklch(0.25_0.04_150)] transition-colors hover:bg-[oklch(0.96_0.015_88)]"
                 onClick={() => setMobileMenuOpen(false)}
@@ -309,207 +360,147 @@ function HomePage() {
       {/* Main Content Area */}
       <main id="top" className="relative z-10 flex-1">
         {/* ═══════════════════════════════════════════════════
-            HERO SECTION — Premium with watermark & intro
-            ═══════════════════════════════════════════════════ */}
-        <section
-          className="portal-intro jaago-hero relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28"
-          aria-labelledby="portal-heading"
-        >
-          {/* Watermark behind hero content */}
-          <img
-            className="jaago-watermark"
-            src="/jaago-bg-watermark.png"
-            alt=""
-            aria-hidden="true"
-          />
-
-          <div className="relative z-10 mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-            {/* Main Hero Brand Heading */}
-            <div className="jaago-hero-animate relative inline-block">
-              <span className="mb-2 block font-serif text-xs font-bold tracking-widest text-[#C89B3C] uppercase sm:text-sm">
-                Jaago Teaching Portal
-              </span>
-              <h1
-                id="portal-heading"
-                className="jaago-hero-title text-7xl sm:text-8xl md:text-9xl lg:text-[10rem] xl:text-[11rem]"
-              >
-                JAAGO
-              </h1>
-              <div className="jaago-hero-bar mx-auto mt-4 w-20 sm:mt-5 sm:w-28 md:w-36 lg:w-48" />
-            </div>
-
-            {/* Tagline / Subtitle */}
-            <p className="jaago-hero-animate jaago-hero-animate-delay-1 mx-auto mt-6 max-w-3xl font-serif text-lg font-bold tracking-tight text-[#0F4D33] sm:mt-8 sm:text-2xl lg:text-3xl">
-              Empowering Grassroots Education Through Community Mentorship
-            </p>
-
-            {/* Subtitle / Lead Paragraph */}
-            <p className="jaago-hero-animate jaago-hero-animate-delay-2 mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[oklch(0.45_0.03_130)] sm:text-base lg:text-lg">
-              The Jaago Teaching Portal connects students, volunteer educators, and academic
-              administrators in one synchronized ecosystem for high-impact grassroots learning.
-            </p>
-
-            {/* Feature Highlights with subtle micro-interactions */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5 text-xs font-semibold text-[oklch(0.28_0.04_150)] sm:mt-10 sm:gap-3">
-              <div className="jaago-pill-animate inline-flex items-center gap-2 rounded-xl border border-[oklch(0.89_0.022_85)] bg-white/90 px-3 py-2 shadow-2xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[oklch(0.38_0.11_155_/_0.3)] hover:shadow-xs sm:px-3.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[oklch(0.38_0.11_155)] sm:h-4 sm:w-4" />
-                <span>Live Attendance</span>
-              </div>
-              <div className="jaago-pill-animate inline-flex items-center gap-2 rounded-xl border border-[oklch(0.89_0.022_85)] bg-white/90 px-3 py-2 shadow-2xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[oklch(0.38_0.11_155_/_0.3)] hover:shadow-xs sm:px-3.5">
-                <BookOpen className="h-3.5 w-3.5 text-[oklch(0.38_0.11_155)] sm:h-4 sm:w-4" />
-                <span>Class Tracking</span>
-              </div>
-              <div className="jaago-pill-animate inline-flex items-center gap-2 rounded-xl border border-[oklch(0.89_0.022_85)] bg-white/90 px-3 py-2 shadow-2xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[oklch(0.74_0.14_78_/_0.4)] hover:shadow-xs sm:px-3.5">
-                <Award className="h-3.5 w-3.5 text-[oklch(0.74_0.14_78)] sm:h-4 sm:w-4" />
-                <span>Gamified XP</span>
-              </div>
-              <div className="jaago-pill-animate inline-flex items-center gap-2 rounded-xl border border-[oklch(0.89_0.022_85)] bg-white/90 px-3 py-2 shadow-2xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[oklch(0.38_0.11_155_/_0.3)] hover:shadow-xs sm:px-3.5">
-                <CalendarCheck className="h-3.5 w-3.5 text-[oklch(0.38_0.11_155)] sm:h-4 sm:w-4" />
-                <span>Duty Rostering</span>
-              </div>
-            </div>
-
-            {/* Quick Hero CTAs */}
-            <div className="jaago-hero-animate jaago-hero-animate-delay-4 mt-10 flex flex-col items-center justify-center gap-3 sm:mt-12 sm:flex-row sm:gap-4">
-              <a
-                href="#roles"
-                className="jaago-btn-primary w-full rounded-xl px-7 py-3 text-sm font-semibold shadow-md transition-all duration-200 sm:w-auto sm:py-3.5 sm:text-base"
-              >
-                Access Portals <ArrowRight className="h-4 w-4" />
-              </a>
-              <a
-                href="#about"
-                className="jaago-btn-secondary w-full rounded-xl px-7 py-3 text-sm font-semibold shadow-2xs transition-all duration-200 sm:w-auto sm:py-3.5 sm:text-base"
-              >
-                Learn About Our Mission
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* Section divider */}
-        <div className="jaago-section-divider" />
-
-        {/* ═══════════════════════════════════════════════════
-            FOUR ROLE ACCESS CARDS SECTION
+            PHASE 1: DIRECT ROLE ACCESS PORTALS (NO HERO SECTION)
+            Immediately presents the 4 user access cards on 1st screen
             ═══════════════════════════════════════════════════ */}
         <section
           id="roles"
-          className="scroll-mt-24 py-12 sm:py-16 lg:py-20"
-          aria-label="Role Access Portals"
+          className="scroll-mt-20 px-4 pt-4 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:px-8 lg:pt-6 lg:pb-12"
+          aria-label="Jaago Role Access Portals"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="jaago-section-animate text-center">
-              <span className="text-xs font-bold tracking-widest text-[#C89B3C] uppercase">
+          <div className="mx-auto max-w-7xl">
+            {/* Direct, clean title header — no oversized hero or banner */}
+            <div className="mb-5 text-center sm:mb-7">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[oklch(0.74_0.14_78_/_0.3)] bg-[oklch(0.96_0.03_85_/_0.8)] px-3.5 py-1 text-xs font-semibold text-[oklch(0.32_0.08_75)] shadow-2xs backdrop-blur-md">
+                <Sparkles className="h-3.5 w-3.5 text-[#C89B3C]" />
+                <span>Jaago Teaching Portal • Grassroots Education</span>
+              </div>
+              <h1 className="mt-2.5 font-serif text-2xl font-bold tracking-tight text-[#0F4D33] sm:text-3xl lg:text-4xl">
                 Choose Your Workspace
-              </span>
-              <h2 className="mt-2 font-serif text-2xl font-bold tracking-tight text-[#0F4D33] sm:text-3xl lg:text-4xl">
-                Dedicated Portals for Every Stakeholder
-              </h2>
-              <p className="mx-auto mt-3 max-w-xl text-sm text-[oklch(0.48_0.03_130)]">
-                Secure, role-based workflows tailored for students, volunteer teachers, attendance
-                managers, and school administrators.
+              </h1>
+              <p className="mx-auto mt-1 max-w-xl text-xs sm:text-sm text-[oklch(0.48_0.03_130)]">
+                Direct role access for administrators, volunteer educators, and grassroots learners.
               </p>
             </div>
 
+            {/* Four Main Access Cards Grid */}
             <div
-              className="portal-choice-grid mt-10 grid grid-cols-1 gap-5 sm:mt-12 sm:gap-6 md:grid-cols-2 lg:gap-8"
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4 xl:gap-5 items-stretch"
               aria-label="Portal access choices"
             >
               {portalChoices.map((choice) => {
                 const Icon = choice.icon;
-                const isForest = choice.theme === "forest" || choice.theme === "emerald";
-                const themeClass = isForest ? "forest" : "gold";
+                const style = themeStyles[choice.theme];
+
                 return (
                   <article
-                    key={choice.title}
-                    className={`portal-choice jaago-card-animate jaago-portal-card jaago-portal-card--${themeClass} group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[oklch(0.89_0.022_85)] bg-white/95 p-5 shadow-sm backdrop-blur-xs sm:p-6 lg:p-8`}
+                    key={choice.id}
+                    className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border ${style.border} ${style.borderHover} bg-white p-5 sm:p-5.5 lg:p-5 xl:p-6 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-md`}
                   >
-                    {/* Top Accent Strip — animated on hover */}
+                    {/* Top Accent Strip */}
                     <div
-                      className={`jaago-portal-accent absolute top-0 right-0 left-0 h-1 ${
-                        isForest
-                          ? "bg-gradient-to-r from-[#0F4D33] via-[oklch(0.42_0.12_155)] to-[oklch(0.48_0.12_155)]"
-                          : "bg-gradient-to-r from-[#C89B3C] via-[oklch(0.78_0.15_80)] to-[oklch(0.82_0.16_80)]"
-                      }`}
+                      className={`absolute top-0 right-0 left-0 h-[3px] transition-colors ${style.topBar}`}
                     />
 
-                    <div>
-                      {/* Icon & Category Tag */}
+                    {/* Top Content Block */}
+                    <div className="flex flex-col">
+                      {/* Icon */}
                       <div className="flex items-center justify-between">
                         <div
-                          className={`jaago-portal-icon jaago-portal-icon--${themeClass} flex h-12 w-12 items-center justify-center rounded-2xl shadow-xs sm:h-14 sm:w-14 ${
-                            isForest
-                              ? "bg-[oklch(0.92_0.08_145)] text-[#0F4D33]"
-                              : "bg-[oklch(0.94_0.06_82)] text-[oklch(0.35_0.09_75)]"
-                          }`}
+                          className={`flex h-11 w-11 items-center justify-center rounded-xl transition-colors ${style.iconWrap}`}
                         >
-                          <Icon
-                            className="h-6 w-6 sm:h-7 sm:w-7"
-                            strokeWidth={2.2}
-                          />
+                          <Icon className="h-5 w-5" strokeWidth={2} />
                         </div>
-                        <span className="jaago-portal-tag rounded-full bg-[oklch(0.96_0.015_88)] px-2.5 py-1 text-[0.68rem] font-semibold text-[oklch(0.48_0.03_130)] sm:px-3">
-                          {choice.tag}
-                        </span>
                       </div>
 
-                      {/* Title & Description */}
-                      <h3 className={`jaago-portal-title jaago-portal-title--${themeClass} mt-5 font-serif text-xl font-bold text-[#0F4D33] sm:mt-6 sm:text-2xl`}>
-                        {choice.title}
-                      </h3>
-                      <p className="mt-2.5 text-sm leading-relaxed text-[oklch(0.48_0.03_130)] sm:mt-3">
+                      {/* Title — Dark Black */}
+                      <div className="mt-4">
+                        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-950 font-sans">
+                          {choice.title}
+                        </h2>
+                      </div>
+
+                      {/* Description with Uniform Minimum Height */}
+                      <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed min-h-[38px]">
                         {choice.description}
                       </p>
 
-                      {/* Highlights list — staggered on hover */}
-                      <ul className={`jaago-portal-divider jaago-portal-divider--${themeClass} mt-4 space-y-2 border-t border-[oklch(0.94_0.015_88)] pt-4 text-xs text-[oklch(0.35_0.04_150)] sm:mt-5`}>
+                      {/* Highlights List with Uniform Minimum Height */}
+                      <ul className="mt-3.5 space-y-2 border-t border-slate-100 pt-3 text-xs sm:text-sm min-h-[56px]">
                         {choice.highlights.map((item) => (
-                          <li key={item} className="jaago-portal-highlight flex items-center gap-2">
+                          <li key={item} className="flex items-center gap-2">
                             <CheckCircle2
-                              className={`jaago-portal-highlight-icon h-3.5 w-3.5 shrink-0 ${
-                                isForest
-                                  ? "text-[oklch(0.38_0.11_155)]"
-                                  : "text-[#C89B3C]"
-                              }`}
+                              className={`h-4 w-4 shrink-0 ${style.checkColor}`}
+                              strokeWidth={2.2}
                             />
-                            <span>{item}</span>
+                            <span className="font-medium text-slate-700">{item}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
 
-                    <div className={`jaago-portal-divider jaago-portal-divider--${themeClass} mt-6 border-t border-[oklch(0.92_0.015_88)] pt-5 sm:mt-8 sm:pt-6`}>
-                      <Link
-                        to={choice.to}
-                        className={`jaago-portal-btn flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:py-3 ${
-                          isForest
-                            ? "bg-[#0F4D33] text-white shadow-xs focus-visible:ring-[oklch(0.38_0.11_155)]"
-                            : "bg-[#C89B3C] text-[oklch(0.18_0.04_70)] shadow-xs focus-visible:ring-[oklch(0.74_0.14_78)]"
-                        }`}
-                      >
-                        {choice.action}
-                        <ArrowRight className="jaago-portal-btn-arrow h-4 w-4" />
-                      </Link>
-
-                      {/* Secondary Links */}
-                      {choice.links.length > 0 && (
-                        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs sm:mt-4">
-                          {choice.links.map((link) => (
-                            <Link
-                              key={link.to}
-                              to={link.to}
-                              className="jaago-portal-link font-medium text-[oklch(0.48_0.03_130)] transition-colors hover:text-[oklch(0.38_0.11_155)]"
-                            >
-                              {link.label}
-                            </Link>
-                          ))}
+                    {/* Bottom Action Area: Uniformly Aligned Across All 4 Cards */}
+                    <div className="mt-5 border-t border-slate-100 pt-4 flex flex-col justify-end">
+                      {/* Button Row: Height Exactly 40px Across Every Card */}
+                      {choice.secondaryAction ? (
+                        <div className="grid grid-cols-2 gap-2 h-10">
+                          <Link
+                            to={choice.to}
+                            className={`flex w-full items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${style.primaryBtn}`}
+                          >
+                            <span className="hidden xl:inline">{choice.action}</span>
+                            <span className="xl:hidden">{choice.shortAction || choice.action}</span>
+                            <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                          </Link>
+                          <Link
+                            to={choice.secondaryAction.to}
+                            className={`flex w-full items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${style.secondaryBtn}`}
+                          >
+                            <span className="hidden xl:inline">{choice.secondaryAction.label}</span>
+                            <span className="xl:hidden">
+                              {choice.secondaryAction.shortLabel || choice.secondaryAction.label}
+                            </span>
+                          </Link>
+                        </div>
+                      ) : (
+                        <div className="h-10 flex">
+                          <Link
+                            to={choice.to}
+                            className={`flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${style.primaryBtn}`}
+                          >
+                            <span>{choice.action}</span>
+                            <ArrowRight className="h-4 w-4 shrink-0" />
+                          </Link>
                         </div>
                       )}
+
+                      {/* Secondary Links: Height Exactly 20px Across Every Card */}
+                      <div className="mt-2.5 flex items-center justify-center gap-3 text-xs h-5">
+                        {choice.links.map((link) => (
+                          <Link
+                            key={link.label}
+                            to={link.to}
+                            className={`font-medium underline-offset-2 transition-colors hover:underline ${style.linkColor}`}
+                          >
+                            {link.label}
+                          </Link>
+                        ))}
+                      </div>
                     </div>
                   </article>
                 );
               })}
+            </div>
+
+            {/* Below-the-fold mission cue */}
+            <div className="mt-6 text-center sm:mt-7">
+              <a
+                href="#about"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[oklch(0.48_0.03_130)] transition-colors hover:text-[#0F4D33]"
+              >
+                <span>Learn more about Jaago mission & developers</span>
+                <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
+              </a>
             </div>
           </div>
         </section>
@@ -536,23 +527,15 @@ function HomePage() {
                   <div className="jaago-emblem-float relative flex aspect-square w-40 items-center justify-center rounded-3xl border-2 border-[oklch(0.74_0.14_78_/_0.3)] bg-gradient-to-br from-[#fdfbf7] via-white to-[#f7f2ea] p-6 shadow-md sm:w-48 lg:w-52">
                     <img
                       src="/jaago-attendance-logo.jpeg"
-                      alt="Jaago Emblem — Uddhare Daatmanatmanam"
+                      alt="Jaago Emblem"
                       className="h-full w-full object-contain drop-shadow-xs"
                     />
                   </div>
 
                   {/* Institutional Badge */}
-                  <div className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-[oklch(0.74_0.14_78_/_0.4)] bg-[oklch(0.96_0.04_85)] px-3.5 py-1 text-xs font-bold tracking-wider text-[#8F6515] uppercase">
-                    Non-Profit Initiative
+                  <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[oklch(0.74_0.14_78_/_0.4)] bg-[oklch(0.96_0.04_85)] px-3.5 py-1 text-xs font-bold tracking-wider text-[#8F6515] uppercase">
+                    JAAGO
                   </div>
-
-                  {/* Motto */}
-                  <p className="mt-2.5 font-serif text-sm font-semibold text-[#0F4D33]">
-                    उद्धरेदात्मानमात्मानम्
-                  </p>
-                  <p className="text-xs text-[oklch(0.48_0.03_130)]">
-                    Uddhare Daatmanatmanam — Elevate the self through the self
-                  </p>
                 </div>
 
                 {/* About Content & Educational Purpose */}

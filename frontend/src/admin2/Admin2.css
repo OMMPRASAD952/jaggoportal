@@ -51,7 +51,357 @@
 }
 
 /* ============================================================
-   EXECUTIVE HEADER
+   ADMIN 2 COLLAPSIBLE SIDEBAR & WORKSPACE LAYOUT
+   ============================================================ */
+
+.admin2-shell-layout {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── Collapsible Sidebar (Desktop) / Slide-in Drawer (Mobile) ── */
+.admin2-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 260px;
+  min-width: 260px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-right: 1px solid var(--a2-line);
+  box-shadow: 4px 0 24px rgba(15, 62, 40, 0.04);
+  display: flex;
+  flex-direction: column;
+  transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              min-width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 30;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.admin2-sidebar.is-collapsed {
+  width: 76px;
+  min-width: 76px;
+}
+
+/* ── Sidebar Top Brand Header ── */
+.admin2-sidebar-header {
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--a2-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 72px;
+}
+
+.admin2-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.admin2-sidebar-logo {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 10px;
+  border: 1px solid rgba(200, 155, 60, 0.25);
+  padding: 2px;
+  box-shadow: 0 2px 6px rgba(15, 62, 40, 0.04);
+  flex-shrink: 0;
+}
+
+.admin2-sidebar-title-group {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.admin2-sidebar-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--a2-gold-text);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.admin2-sidebar-brand-name {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--a2-ink-strong);
+}
+
+.admin2-sidebar-collapse-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--a2-line);
+  background: #fbf9f4;
+  color: var(--a2-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.admin2-sidebar-collapse-btn:hover {
+  background: #edfbf3;
+  color: var(--a2-green-text);
+  border-color: #bcf0da;
+}
+
+.admin2-sidebar-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--a2-line);
+  background: #fbf9f4;
+  color: var(--a2-muted);
+  cursor: pointer;
+}
+
+/* ── Grouped Sidebar Navigation ── */
+.admin2-sidebar-nav {
+  flex: 1;
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin2-nav-group-title {
+  padding: 0 10px 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--a2-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+}
+
+.admin2-nav-group-divider {
+  height: 1px;
+  background: var(--a2-line);
+  margin: 6px 8px;
+}
+
+.admin2-nav-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* ── Sidebar Navigation Link ── */
+.admin2-sidebar-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  color: var(--a2-muted);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.admin2-sidebar.is-collapsed .admin2-sidebar-link {
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.admin2-sidebar-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.admin2-sidebar-link:hover .admin2-sidebar-icon-wrap {
+  transform: scale(1.08);
+}
+
+.admin2-sidebar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin2-sidebar-link:hover:not(.active) {
+  color: var(--a2-ink-strong);
+  background: rgba(15, 77, 51, 0.06);
+}
+
+.admin2-sidebar-link.active {
+  color: #ffffff;
+  background: var(--a2-green);
+  box-shadow: 0 4px 14px rgba(15, 77, 51, 0.25);
+}
+
+.admin2-sidebar-link.active .admin2-sidebar-icon-wrap {
+  color: #ffffff;
+}
+
+/* ── Floating Tooltip in Desktop Collapsed Mode ── */
+.admin2-sidebar-tooltip {
+  position: absolute;
+  left: 100%;
+  margin-left: 10px;
+  padding: 6px 12px;
+  background: var(--a2-ink-strong);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-6px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 60;
+}
+
+.admin2-sidebar-link:hover .admin2-sidebar-tooltip {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ── Sidebar Footer ── */
+.admin2-sidebar-footer {
+  padding: 14px 12px;
+  border-top: 1px solid var(--a2-line);
+}
+
+.admin2-sidebar-home-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 77, 51, 0.2);
+  background: #ffffff;
+  color: var(--a2-green-text);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  justify-content: center;
+}
+
+.admin2-sidebar-home-link:hover {
+  background: #edfbf3;
+  box-shadow: 0 2px 8px rgba(15, 77, 51, 0.08);
+}
+
+/* ── Main Workspace Area ── */
+.admin2-main-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 32px 48px;
+  max-width: 1600px;
+}
+
+/* ── Top Executive Bar ── */
+.admin2-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(15, 77, 51, 0.12);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px -6px rgba(15, 62, 40, 0.06);
+  padding: 16px 24px;
+  margin-bottom: 24px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  position: relative;
+}
+
+.admin2-topbar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, #0f4d33 0%, #c89b3c 50%, #0f4d33 100%);
+  opacity: 0.9;
+}
+
+.admin2-mobile-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--a2-line);
+  background: #fbf9f4;
+  color: var(--a2-ink-strong);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin2-mobile-toggle:hover {
+  background: #edfbf3;
+  color: var(--a2-green-text);
+}
+
+.admin2-topbar-heading {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin2-topbar-title {
+  margin: 2px 0 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--a2-ink-strong);
+}
+
+.admin2-topbar-subtitle {
+  margin: 2px 0 0;
+  color: var(--a2-muted);
+  font-size: 12.5px;
+}
+
+/* ── Mobile Drawer Overlay Backdrop ── */
+.admin2-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 38, 27, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 45;
+  animation: a2FadeIn 0.2s ease-out;
+}
+
+@keyframes a2FadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ============================================================
+   LEGACY / FALLBACK EXECUTIVE HEADER & NAV
    ============================================================ */
 
 .admin2-header {
@@ -102,8 +452,8 @@
 
 .admin2-kicker {
   margin: 0;
-  color: var(--a2-violet-text);
-  font-size: 11.5px;
+  color: var(--a2-gold-text);
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.8px;
   text-transform: uppercase;
@@ -1072,6 +1422,43 @@
    RESPONSIVE DESIGN
    ============================================================ */
 
+@media (max-width: 1023px) {
+  .admin2-shell-layout {
+    display: block;
+  }
+
+  .admin2-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    min-width: 280px;
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.25);
+  }
+
+  .admin2-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .admin2-main-area {
+    padding: 16px 14px 36px;
+  }
+
+  .admin2-topbar {
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    border-radius: 16px;
+  }
+
+  .admin2-topbar-title {
+    font-size: 18px;
+  }
+}
+
 @media (max-width: 1100px) {
   .a2-stats {
     grid-template-columns: repeat(3, 1fr);
@@ -1176,6 +1563,9 @@
 }
 
 @media print {
+  .admin2-sidebar,
+  .admin2-topbar,
+  .admin2-drawer-backdrop,
   .admin2-header,
   .admin2-nav,
   .a2-page-head,
@@ -1185,8 +1575,9 @@
   .admin2-page {
     background: #fff;
   }
-  .admin2-shell {
-    padding: 0;
+  .admin2-shell,
+  .admin2-main-area {
+    padding: 0 !important;
   }
   .a2-png-card {
     margin: 0;

@@ -179,6 +179,12 @@ class Student14DayHistoryView(APIView):
                 }
             )
 
+        acc = getattr(student, "account_status", None)
+        status_val = acc.status if acc else "ACTIVE"
+        removed_at = acc.removed_at if acc else None
+        removal_reason = acc.removal_reason if acc else ""
+        removed_by_username = acc.removed_by.username if (acc and acc.removed_by) else None
+
         payload = {
             "student": {
                 "id": student.id,
@@ -187,6 +193,10 @@ class Student14DayHistoryView(APIView):
                 "student_class": student.student_class,
                 "group": student.group,
                 "school_name": student.school_name,
+                "status": status_val,
+                "removed_at": str(removed_at) if removed_at else None,
+                "removal_reason": removal_reason,
+                "removed_by": removed_by_username,
             },
            "period": {
                 "start_date": str(start_date),

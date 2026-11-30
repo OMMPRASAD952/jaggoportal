@@ -25,6 +25,7 @@ import { Route as Admin2DailyPngRouteImport } from './routes/admin2.daily-png'
 import { Route as Admin2DashboardRouteImport } from './routes/admin2.dashboard'
 import { Route as Admin2ForgotPasswordRouteImport } from './routes/admin2.forgot-password'
 import { Route as Admin2HolidaysRouteImport } from './routes/admin2.holidays'
+import { Route as Admin2ModulesRouteImport } from './routes/admin2.modules'
 import { Route as Admin2OverviewRouteImport } from './routes/admin2.overview'
 import { Route as Admin2ResetPasswordRouteImport } from './routes/admin2.reset-password'
 import { Route as Admin2RosterRouteImport } from './routes/admin2.roster'
@@ -125,6 +126,11 @@ const Admin2ForgotPasswordRoute = Admin2ForgotPasswordRouteImport.update({
 const Admin2HolidaysRoute = Admin2HolidaysRouteImport.update({
   id: '/holidays',
   path: '/holidays',
+  getParentRoute: () => Admin2Route,
+} as any)
+const Admin2ModulesRoute = Admin2ModulesRouteImport.update({
+  id: '/modules',
+  path: '/modules',
   getParentRoute: () => Admin2Route,
 } as any)
 const Admin2OverviewRoute = Admin2OverviewRouteImport.update({
@@ -244,6 +250,7 @@ export interface FileRoutesByFullPath {
   '/admin2/dashboard': typeof Admin2DashboardRoute
   '/admin2/forgot-password': typeof Admin2ForgotPasswordRoute
   '/admin2/holidays': typeof Admin2HolidaysRoute
+  '/admin2/modules': typeof Admin2ModulesRoute
   '/admin2/overview': typeof Admin2OverviewRoute
   '/admin2/reset-password': typeof Admin2ResetPasswordRoute
   '/admin2/roster': typeof Admin2RosterRoute
@@ -281,6 +288,7 @@ export interface FileRoutesByTo {
   '/admin2/dashboard': typeof Admin2DashboardRoute
   '/admin2/forgot-password': typeof Admin2ForgotPasswordRoute
   '/admin2/holidays': typeof Admin2HolidaysRoute
+  '/admin2/modules': typeof Admin2ModulesRoute
   '/admin2/overview': typeof Admin2OverviewRoute
   '/admin2/reset-password': typeof Admin2ResetPasswordRoute
   '/admin2/roster': typeof Admin2RosterRoute
@@ -320,6 +328,7 @@ export interface FileRoutesById {
   '/admin2/dashboard': typeof Admin2DashboardRoute
   '/admin2/forgot-password': typeof Admin2ForgotPasswordRoute
   '/admin2/holidays': typeof Admin2HolidaysRoute
+  '/admin2/modules': typeof Admin2ModulesRoute
   '/admin2/overview': typeof Admin2OverviewRoute
   '/admin2/reset-password': typeof Admin2ResetPasswordRoute
   '/admin2/roster': typeof Admin2RosterRoute
@@ -360,6 +369,7 @@ export interface FileRouteTypes {
     | '/admin2/dashboard'
     | '/admin2/forgot-password'
     | '/admin2/holidays'
+    | '/admin2/modules'
     | '/admin2/overview'
     | '/admin2/reset-password'
     | '/admin2/roster'
@@ -397,6 +407,7 @@ export interface FileRouteTypes {
     | '/admin2/dashboard'
     | '/admin2/forgot-password'
     | '/admin2/holidays'
+    | '/admin2/modules'
     | '/admin2/overview'
     | '/admin2/reset-password'
     | '/admin2/roster'
@@ -435,6 +446,7 @@ export interface FileRouteTypes {
     | '/admin2/dashboard'
     | '/admin2/forgot-password'
     | '/admin2/holidays'
+    | '/admin2/modules'
     | '/admin2/overview'
     | '/admin2/reset-password'
     | '/admin2/roster'
@@ -594,6 +606,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Admin2HolidaysRouteImport
       parentRoute: typeof Admin2Route
     }
+    '/admin2/modules': {
+      id: '/admin2/modules'
+      path: '/modules'
+      fullPath: '/admin2/modules'
+      preLoaderRoute: typeof Admin2ModulesRouteImport
+      parentRoute: typeof Admin2Route
+    }
     '/admin2/overview': {
       id: '/admin2/overview'
       path: '/overview'
@@ -745,6 +764,7 @@ interface Admin2RouteChildren {
   Admin2DashboardRoute: typeof Admin2DashboardRoute
   Admin2ForgotPasswordRoute: typeof Admin2ForgotPasswordRoute
   Admin2HolidaysRoute: typeof Admin2HolidaysRoute
+  Admin2ModulesRoute: typeof Admin2ModulesRoute
   Admin2OverviewRoute: typeof Admin2OverviewRoute
   Admin2ResetPasswordRoute: typeof Admin2ResetPasswordRoute
   Admin2RosterRoute: typeof Admin2RosterRoute
@@ -765,6 +785,7 @@ const Admin2RouteChildren: Admin2RouteChildren = {
   Admin2DashboardRoute: Admin2DashboardRoute,
   Admin2ForgotPasswordRoute: Admin2ForgotPasswordRoute,
   Admin2HolidaysRoute: Admin2HolidaysRoute,
+  Admin2ModulesRoute: Admin2ModulesRoute,
   Admin2OverviewRoute: Admin2OverviewRoute,
   Admin2ResetPasswordRoute: Admin2ResetPasswordRoute,
   Admin2RosterRoute: Admin2RosterRoute,

@@ -20,6 +20,13 @@ from .views import (
     ManualXPView,
     AccessRequestListView,
     RetryAssignmentEmailView,
+    RemoveStudentView,
+    StudentRegistrationReviewListView,
+    ApproveStudentRegistrationReviewView,
+    RejectStudentRegistrationReviewView,
+    AssignmentModuleListView,
+    AssignmentModuleDetailView,
+    AssignmentModuleDownloadView,
 )
 
 from .volunteer_access_views import (
@@ -85,6 +92,34 @@ urlpatterns = [
         name="admin2-present-students",
     ),
 
+    path(
+        "students/<int:student_id>/remove/",
+        RemoveStudentView.as_view(),
+        name="admin2-remove-student",
+    ),
+
+    # ============================================================
+    # STUDENT REGISTRATION REVIEWS
+    # ============================================================
+
+    path(
+        "student-reviews/",
+        StudentRegistrationReviewListView.as_view(),
+        name="admin2-student-review-list",
+    ),
+
+    path(
+        "student-reviews/<int:review_id>/approve/",
+        ApproveStudentRegistrationReviewView.as_view(),
+        name="admin2-student-review-approve",
+    ),
+
+    path(
+        "student-reviews/<int:review_id>/reject/",
+        RejectStudentRegistrationReviewView.as_view(),
+        name="admin2-student-review-reject",
+    ),
+
     # ============================================================
     # VOLUNTEERS
     # ============================================================
@@ -139,6 +174,28 @@ urlpatterns = [
         "assignments/<int:assignment_id>/retry-email/",
         RetryAssignmentEmailView.as_view(),
         name="admin2-retry-assignment-email",
+    ),
+
+    # ============================================================
+    # MODULE LIBRARY
+    # ============================================================
+
+    path(
+        "modules/",
+        AssignmentModuleListView.as_view(),
+        name="admin2-module-list",
+    ),
+
+    path(
+        "modules/<int:module_id>/",
+        AssignmentModuleDetailView.as_view(),
+        name="admin2-module-detail",
+    ),
+
+    path(
+        "modules/<int:module_id>/download/",
+        AssignmentModuleDownloadView.as_view(),
+        name="admin2-module-download",
     ),
 
     # ============================================================

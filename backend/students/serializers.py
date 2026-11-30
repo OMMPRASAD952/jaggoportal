@@ -1,10 +1,92 @@
 from rest_framework import serializers
 
-from .models import StudentHomework,StudentXPTransaction
-
-
-from .models import Student
+from .models import (
+    Student,
+    StudentHomework,
+    StudentXPTransaction,
+    StudentAccountStatus,
+    StudentRegistrationReview,
+)
 from .utils import generate_student_roll_no
+
+
+class StudentAccountStatusSerializer(serializers.ModelSerializer):
+    removed_by_username = serializers.CharField(
+        source="removed_by.username",
+        read_only=True,
+        default=None,
+    )
+
+    class Meta:
+        model = StudentAccountStatus
+        fields = [
+            "status",
+            "removed_at",
+            "removed_by",
+            "removed_by_username",
+            "removal_reason",
+            "updated_at",
+        ]
+        read_only_fields = fields
+
+
+class StudentRegistrationReviewSerializer(serializers.ModelSerializer):
+    matched_student_roll_no = serializers.CharField(
+        source="matched_student.roll_no",
+        read_only=True,
+    )
+    matched_student_name = serializers.CharField(
+        source="matched_student.name",
+        read_only=True,
+    )
+    matched_student_class = serializers.CharField(
+        source="matched_student.student_class",
+        read_only=True,
+    )
+    matched_student_school = serializers.CharField(
+        source="matched_student.school_name",
+        read_only=True,
+    )
+    decided_by_username = serializers.CharField(
+        source="decided_by.username",
+        read_only=True,
+        default=None,
+    )
+    created_student_roll_no = serializers.CharField(
+        source="created_student.roll_no",
+        read_only=True,
+        default=None,
+    )
+
+    class Meta:
+        model = StudentRegistrationReview
+        fields = [
+            "id",
+            "name",
+            "student_class",
+            "school_name",
+            "matched_student",
+            "matched_student_roll_no",
+            "matched_student_name",
+            "matched_student_class",
+            "matched_student_school",
+            "match_reasons",
+            "status",
+            "created_at",
+            "decided_at",
+            "decided_by",
+            "decided_by_username",
+            "decision_reason",
+            "created_student",
+            "created_student_roll_no",
+        ]
+        read_only_fields = [
+            "id",
+            "created_at",
+            "decided_at",
+            "decided_by",
+            "created_student",
+        ]
 
 
 class StudentRegistrationSerializer(serializers.ModelSerializer):

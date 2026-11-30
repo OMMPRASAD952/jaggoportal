@@ -1,3 +1,7 @@
+import os
+import re
+import uuid
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -122,6 +126,13 @@ class VolunteerAssignment(models.Model):
         null=True,
     )
 
+    modules = models.ManyToManyField(
+        "admin2.AssignmentModule",
+        blank=True,
+        related_name="assignments",
+        help_text="Selected reusable modules from the Assignment Module Library",
+    )
+
     sender_email = models.EmailField(
         blank=True,
         default="",
@@ -206,6 +217,86 @@ class VolunteerAssignment(models.Model):
             f"{self.assigned_class} - "
             f"{self.task}"
         )
+
+
+def module_upload_path(instance, filename):
+    ext = os.path.splitext(filename)[1].lower()
+    clean_name = re.sub(r"[^a-zA-Z0-9_\-\.]", "_", os.path.splitext(filename)[0])[:50]
+    unique_id = uuid.uuid4().hex[:8]
+    date_path = timezone.now().strftime("%Y/%m")
+    return f"admin2/modules/{date_path}/{unique_id}_{clean_name}{ext}"
+
+
+class AssignmentModule(models.Model):
+    title = models.CharField(
+        max_length=200,
+        help_text="Module title / name",
+    )
+    description = models.TextField(
+        blank=True,
+        default="",
+        help_text="Optional description of the module contents",
+    )
+    target_class = models.CharField(
+        max_length=20,
+        choices=VolunteerAssignment.CLASS_CHOICES,
+        blank=True,
+        default="",
+        help_text="Optional target student group/class for this module",
+    )
+    subject = models.ForeignKey(
+        "courses.Subject",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="assignment_modules",
+        help_text="Optional subject for this module",
+    )
+    file = models.FileField(
+        upload_to=module_upload_path,
+        help_text="Module file (PDF, docx, etc., max 10MB)",
+    )
+    filename = models.CharField(
+        max_length=255,
+        blank=True,
+        default="",
+        help_text="Original uploaded filename",
+    )
+    file_size = models.PositiveIntegerField(
+        default=0,
+        help_text="File size in bytes",
+    )
+    file_type = models.CharField(
+        max_length=100,
+        blank=True,
+        default="",
+        help_text="MIME type or file extension",
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="created_assignment_modules",
+    )
+    is_active = models.BooleanField(
+        default=True,
+        help_text="Active status in library (soft delete if False)",
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["is_active", "-created_at"]),
+            models.Index(fields=["target_class"]),
+        ]
+
+    def __str__(self):
+        return f"{self.title} ({self.filename or 'file'})"
 
 
 class VolunteerXPTransaction(models.Model):

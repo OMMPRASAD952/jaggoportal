@@ -5,6 +5,7 @@ import {
   BookOpen,
   Calendar,
   CheckCircle2,
+  Clock,
   GraduationCap,
   Home,
   Search,
@@ -282,54 +283,92 @@ export default function StudentSignup() {
             {error && <div className="error-message">{error}</div>}
 
             {success ? (
-              <div className="student-success">
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#edfbf3] text-[#0f4d33]">
-                  <CheckCircle2 className="h-8 w-8" />
-                </div>
-                <h2>Student Enrolled Successfully!</h2>
-                <div className="my-3 space-y-1 text-sm text-[#596a60]">
-                  <p>
-                    Full Name: <strong className="text-[#1b2d24]">{success.name}</strong>
+              success.status === "PENDING_REVIEW" ? (
+                <div className="student-success">
+                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fef9c3] text-[#854d0e]">
+                    <Clock className="h-8 w-8" />
+                  </div>
+                  <h2 style={{ color: "#854d0e" }}>Registration Pending Verification</h2>
+                  <p className="my-2 text-sm font-semibold text-[#713f12]">
+                    Your registration has been received and is pending administrative verification.
                   </p>
-                  <p>
-                    School: <strong className="text-[#1b2d24]">{success.school_name}</strong>
-                  </p>
-                  <p>
-                    Class: <strong className="text-[#1b2d24]">{success.student_class}</strong>
-                  </p>
-                  {(success.group || success.student_class) && (
+                  <div className="my-4 space-y-1 text-sm text-[#596a60]">
                     <p>
-                      Assigned Group:{" "}
-                      <strong className="text-[#0f4d33]">
-                        {formatStudentGroup(success.group, success.student_class)}
-                      </strong>
+                      Full Name: <strong className="text-[#1b2d24]">{success.name}</strong>
                     </p>
-                  )}
+                    <p>
+                      School: <strong className="text-[#1b2d24]">{success.school_name}</strong>
+                    </p>
+                    <p>
+                      Class: <strong className="text-[#1b2d24]">{success.student_class}</strong>
+                    </p>
+                  </div>
+                  <p className="roll-info text-xs">
+                    A portal administrator will review this registration before issuing an official roll number.
+                  </p>
+                  <div className="mt-6 flex flex-wrap justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setSuccess(null)}
+                      className="jaago-btn-primary rounded-xl px-5 py-2.5 text-sm"
+                    >
+                      Register Another Student
+                    </button>
+                    <Link to="/" className="jaago-btn-secondary rounded-xl px-5 py-2.5 text-sm">
+                      Return to Homepage
+                    </Link>
+                  </div>
                 </div>
+              ) : (
+                <div className="student-success">
+                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#edfbf3] text-[#0f4d33]">
+                    <CheckCircle2 className="h-8 w-8" />
+                  </div>
+                  <h2>Student Enrolled Successfully!</h2>
+                  <div className="my-3 space-y-1 text-sm text-[#596a60]">
+                    <p>
+                      Full Name: <strong className="text-[#1b2d24]">{success.name}</strong>
+                    </p>
+                    <p>
+                      School: <strong className="text-[#1b2d24]">{success.school_name}</strong>
+                    </p>
+                    <p>
+                      Class: <strong className="text-[#1b2d24]">{success.student_class}</strong>
+                    </p>
+                    {(success.group || success.student_class) && (
+                      <p>
+                        Assigned Group:{" "}
+                        <strong className="text-[#0f4d33]">
+                          {formatStudentGroup(success.group, success.student_class)}
+                        </strong>
+                      </p>
+                    )}
+                  </div>
 
-                <div className="roll-number-box">
-                  <span>Official Student Roll Number</span>
-                  <strong>{success.roll_no}</strong>
+                  <div className="roll-number-box">
+                    <span>Official Student Roll Number</span>
+                    <strong>{success.roll_no}</strong>
+                  </div>
+
+                  <p className="roll-info text-xs">
+                    This roll number is permanently assigned for daily attendance, teacher progress
+                    tracking, and XP awards.
+                  </p>
+
+                  <div className="mt-6 flex flex-wrap justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setSuccess(null)}
+                      className="jaago-btn-primary rounded-xl px-5 py-2.5 text-sm"
+                    >
+                      Register Another Student
+                    </button>
+                    <Link to="/" className="jaago-btn-secondary rounded-xl px-5 py-2.5 text-sm">
+                      Return to Homepage
+                    </Link>
+                  </div>
                 </div>
-
-                <p className="roll-info text-xs">
-                  This roll number is permanently assigned for daily attendance, teacher progress
-                  tracking, and XP awards.
-                </p>
-
-                <div className="mt-6 flex flex-wrap justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setSuccess(null)}
-                    className="jaago-btn-primary rounded-xl px-5 py-2.5 text-sm"
-                  >
-                    Register Another Student
-                  </button>
-                  <Link to="/" className="jaago-btn-secondary rounded-xl px-5 py-2.5 text-sm">
-                    Return to Homepage
-                  </Link>
-                </div>
-              </div>
+              )
             ) : (
               <form onSubmit={handleSubmit} className="student-signup-form">
                 <div className="form-group">

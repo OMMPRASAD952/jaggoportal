@@ -7,6 +7,7 @@ from students.models import Student
 from teachers.models import Teacher
 
 from .models import (
+    AssignmentModule,
     DailySchoolStatus,
     VolunteerAccountStatus,
     VolunteerAccessRequest,
@@ -50,6 +51,8 @@ class DailySchoolStatusSerializer(serializers.ModelSerializer):
 
 
 class StudentSummarySerializer(serializers.ModelSerializer):
+    status = serializers.SerializerMethodField()
+
     class Meta:
         model = Student
         fields = [
@@ -59,7 +62,12 @@ class StudentSummarySerializer(serializers.ModelSerializer):
             "student_class",
             "school_name",
             "created_at",
+            "status",
         ]
+
+    def get_status(self, obj):
+        acc = getattr(obj, "account_status", None)
+        return acc.status if acc else "ACTIVE"
 
 
 class VolunteerListSerializer(serializers.ModelSerializer):
@@ -104,6 +112,197 @@ class VolunteerListSerializer(serializers.ModelSerializer):
         return status.status
 
 
+ALLOWED_MODULE_EXTENSIONS = {
+    ".pdf",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".doc",
+    ".docx",
+    ".txt",
+    ".xls",
+    ".xlsx",
+    ".ppt",
+    ".pptx",
+}
+MAX_MODULE_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
+MAX_TOTAL_ATTACHMENT_SIZE = 25 * 1024 * 1024  # 25 MB
+
+
+def validate_file_content_signature(file_obj, extension):
+    """
+    Validate that the file header matches its extension signature.
+    Reject executable, script, or mismatched content disguised with an allowed extension.
+    """
+    pos = file_obj.tell()
+    header = file_obj.read(512)
+    file_obj.seek(pos)
+
+    if not header:
+        raise serializers.ValidationError("The uploaded file is empty.")
+
+    # 1. Reject dangerous executable / script signatures
+    if header.startswith(b"MZ"):
+        raise serializers.ValidationError("Executable files (PE/MZ) are not permitted.")
+    if header.startswith(b"\x7fELF"):
+        raise serializers.ValidationError("Binary executable files (ELF) are not permitted.")
+    if header.startswith(b"\xca\xfe\xba\xbe"):
+        raise serializers.ValidationError("Compiled Java class bytecode is not permitted.")
+    if header.startswith(b"#!"):
+        raise serializers.ValidationError("Executable script files are not permitted.")
+
+    # 2. Verify signature for specific file format
+    ext = extension.lower()
+    if ext == ".pdf":
+        if not header.startswith(b"%PDF-"):
+            raise serializers.ValidationError("File content does not match a valid PDF document.")
+    elif ext == ".png":
+        if not header.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise serializers.ValidationError("File content does not match a valid PNG image.")
+    elif ext in {".jpg", ".jpeg"}:
+        if not header.startswith(b"\xff\xd8\xff"):
+            raise serializers.ValidationError("File content does not match a valid JPEG image.")
+    elif ext in {".docx", ".xlsx", ".pptx"}:
+        if not (
+            header.startswith(b"PK\x03\x04")
+            or header.startswith(b"PK\x05\x06")
+            or header.startswith(b"PK\x07\x08")
+        ):
+            raise serializers.ValidationError(
+                f"File content does not match a valid modern Office document ({ext})."
+            )
+    elif ext in {".doc", ".xls", ".ppt"}:
+        is_ole = header.startswith(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1")
+        is_zip = header.startswith(b"PK\x03\x04")
+        if not (is_ole or is_zip):
+            raise serializers.ValidationError(
+                f"File content does not match a valid Office document ({ext})."
+            )
+    elif ext == ".txt":
+        if b"\x00" in header:
+            raise serializers.ValidationError("Text file contains binary or invalid characters.")
+        try:
+            header.decode("utf-8")
+        except UnicodeDecodeError:
+            try:
+                header.decode("latin-1")
+            except Exception:
+                raise serializers.ValidationError("Text file content could not be decoded as text.")
+
+
+class AssignmentModuleSummarySerializer(serializers.ModelSerializer):
+    target_class_display = serializers.CharField(
+        source="get_target_class_display",
+        read_only=True,
+    )
+    subject_name = serializers.CharField(
+        source="subject.name",
+        read_only=True,
+    )
+
+    class Meta:
+        model = AssignmentModule
+        fields = [
+            "id",
+            "title",
+            "target_class",
+            "target_class_display",
+            "subject",
+            "subject_name",
+            "filename",
+            "file_size",
+            "created_at",
+        ]
+
+
+class AssignmentModuleSerializer(serializers.ModelSerializer):
+    target_class_display = serializers.CharField(
+        source="get_target_class_display",
+        read_only=True,
+    )
+    subject_name = serializers.CharField(
+        source="subject.name",
+        read_only=True,
+    )
+    created_by_username = serializers.CharField(
+        source="created_by.username",
+        read_only=True,
+    )
+    download_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = AssignmentModule
+        fields = [
+            "id",
+            "title",
+            "description",
+            "target_class",
+            "target_class_display",
+            "subject",
+            "subject_name",
+            "file",
+            "filename",
+            "file_size",
+            "file_type",
+            "is_active",
+            "created_by",
+            "created_by_username",
+            "created_at",
+            "updated_at",
+            "download_url",
+        ]
+        read_only_fields = [
+            "id",
+            "filename",
+            "file_size",
+            "file_type",
+            "is_active",
+            "created_by",
+            "created_at",
+            "updated_at",
+            "download_url",
+        ]
+        extra_kwargs = {
+            "file": {"write_only": True},
+        }
+
+    def get_download_url(self, obj):
+        request = self.context.get("request")
+        path = f"/api/admin2/modules/{obj.id}/download/"
+        if request:
+            return request.build_absolute_uri(path)
+        return path
+
+    def validate_file(self, file_obj):
+        import os
+        filename = (file_obj.name or "").lower()
+        if "." not in filename:
+            raise serializers.ValidationError("File must have a valid extension.")
+        ext = "." + filename.rsplit(".", 1)[1]
+        if ext not in ALLOWED_MODULE_EXTENSIONS:
+            raise serializers.ValidationError(
+                f"Unsupported file format '{ext}'. Allowed types: PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, TXT, PNG, JPG, JPEG."
+            )
+        if file_obj.size > MAX_MODULE_FILE_SIZE:
+            raise serializers.ValidationError(
+                f"File size ({file_obj.size / (1024 * 1024):.1f} MB) exceeds maximum allowed size of 10 MB."
+            )
+        validate_file_content_signature(file_obj, ext)
+        return file_obj
+
+    def create(self, validated_data):
+        file_obj = validated_data.get("file")
+        if file_obj:
+            import os
+            validated_data["filename"] = file_obj.name
+            validated_data["file_size"] = file_obj.size
+            validated_data["file_type"] = (
+                getattr(file_obj, "content_type", "")
+                or os.path.splitext(file_obj.name)[1].lower()
+            )
+        return super().create(validated_data)
+
+
 class VolunteerAssignmentSerializer(serializers.ModelSerializer):
     volunteer_name = serializers.CharField(
         source="volunteer.name",
@@ -136,6 +335,11 @@ class VolunteerAssignmentSerializer(serializers.ModelSerializer):
         read_only=True,
     )
 
+    modules = AssignmentModuleSummarySerializer(
+        many=True,
+        read_only=True,
+    )
+
     class Meta:
         model = VolunteerAssignment
 
@@ -154,6 +358,7 @@ class VolunteerAssignmentSerializer(serializers.ModelSerializer):
             "instruction",
             "attachment",
             "homework_attachment",
+            "modules",
             "sender_email",
             "email_status",
             "email_sent_at",
@@ -174,6 +379,39 @@ class VolunteerAssignmentSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+
+class ModuleIdsField(serializers.Field):
+    def to_internal_value(self, data):
+        if not data:
+            return []
+        import json
+        if isinstance(data, list):
+            raw_list = data
+        elif isinstance(data, str):
+            data = data.strip()
+            if not data:
+                return []
+            if data.startswith("[") and data.endswith("]"):
+                try:
+                    raw_list = json.loads(data)
+                except Exception:
+                    raise serializers.ValidationError("Invalid JSON list for module_ids.")
+            else:
+                raw_list = [x.strip() for x in data.split(",") if x.strip()]
+        else:
+            raw_list = [data]
+
+        clean_ids = []
+        for item in raw_list:
+            try:
+                clean_ids.append(int(item))
+            except (ValueError, TypeError):
+                raise serializers.ValidationError(f"Invalid module ID: {item}")
+        return clean_ids
+
+    def to_representation(self, value):
+        return value
 
 
 class SendAssignmentSerializer(serializers.Serializer):
@@ -203,6 +441,11 @@ class SendAssignmentSerializer(serializers.Serializer):
     homework_attachment = serializers.FileField(
         required=False,
         allow_null=True,
+    )
+
+    module_ids = ModuleIdsField(
+        required=False,
+        default=list,
     )
 
     def validate_volunteer(self, volunteer):
@@ -350,6 +593,8 @@ class SendAssignmentSerializer(serializers.Serializer):
                 "Unsupported attachment type."
             )
 
+        validate_file_content_signature(file, extension)
+
         return file
 
     def validate_homework_attachment(self, file):
@@ -385,7 +630,49 @@ class SendAssignmentSerializer(serializers.Serializer):
                 "Unsupported homework attachment type."
             )
 
+        validate_file_content_signature(file, extension)
+
         return file
+
+    def validate_module_ids(self, module_ids):
+        if not module_ids:
+            return []
+        found_modules = list(
+            AssignmentModule.objects.filter(id__in=module_ids, is_active=True)
+        )
+        found_ids = {m.id for m in found_modules}
+        missing_ids = set(module_ids) - found_ids
+        if missing_ids:
+            raise serializers.ValidationError(
+                f"The following modules were not found or are inactive: {sorted(list(missing_ids))}"
+            )
+        return found_modules
+
+    def validate(self, attrs):
+        task = attrs.get("task")
+        module_ids = attrs.get("module_ids", [])
+
+        # If task is CHECKING and module_ids was explicitly selected, they are attached.
+        # But checking volunteers must not receive teaching modules unless explicitly selected.
+
+        total_size = 0
+        attachment = attrs.get("attachment")
+        if attachment:
+            total_size += getattr(attachment, "size", 0)
+
+        homework = attrs.get("homework_attachment")
+        if homework:
+            total_size += getattr(homework, "size", 0)
+
+        for mod in module_ids:
+            total_size += mod.file_size
+
+        if total_size > MAX_TOTAL_ATTACHMENT_SIZE:
+            raise serializers.ValidationError(
+                f"Total attachments size ({total_size / (1024 * 1024):.1f} MB) exceeds maximum allowed limit of 25 MB."
+            )
+
+        return attrs
 
 
 class XPTransactionSerializer(serializers.ModelSerializer):

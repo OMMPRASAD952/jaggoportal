@@ -1,8 +1,15 @@
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
-from .models import Student
+from .models import (
+    Student,
+    StudentHomework,
+    StudentXPTransaction,
+    StudentAccountStatus,
+    StudentRegistrationReview,
+)
 from .serializers import StudentRegistrationSerializer
+from .matching import find_suspected_removed_student_match
 from django.utils import timezone
 
 from rest_framework import status
@@ -30,6 +37,73 @@ class StudentRegistrationView(generics.CreateAPIView):
     queryset = Student.objects.all()
     serializer_class = StudentRegistrationSerializer
     permission_classes = [AllowAny]
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        name = serializer.validated_data["name"].strip()
+        student_class = serializer.validated_data["student_class"]
+        school_name = serializer.validated_data["school_name"].strip()
+
+        # Check for suspected removed-student match
+        match_result = find_suspected_removed_student_match(
+            name=name,
+            school_name=school_name,
+            student_class=student_class,
+        )
+
+        if match_result:
+            matched_student, match_details = match_result
+
+            # Check if an identical review is already pending (duplicate submission handling)
+            existing_review = (
+                StudentRegistrationReview.objects
+                .filter(
+                    name__iexact=name,
+                    student_class=student_class,
+                    school_name__iexact=school_name,
+                    status="PENDING",
+                )
+                .first()
+            )
+
+            if existing_review:
+                review = existing_review
+            else:
+                review = StudentRegistrationReview.objects.create(
+                    name=name,
+                    student_class=student_class,
+                    school_name=school_name,
+                    matched_student=matched_student,
+                    match_reasons=match_details,
+                    status="PENDING",
+                )
+
+            return Response(
+                {
+                    "status": "PENDING_REVIEW",
+                    "message": "Your registration has been received and is pending administrative verification.",
+                    "review_id": review.id,
+                    "name": review.name,
+                    "student_class": review.student_class,
+                    "school_name": review.school_name,
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
+
+        # No match: proceed with normal creation and roll number issuance
+        student = serializer.save()
+        StudentAccountStatus.objects.get_or_create(
+            student=student,
+            defaults={"status": "ACTIVE"},
+        )
+        headers = self.get_success_headers(serializer.data)
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED,
+            headers=headers,
+        )
 
 
 class StudentHomeworkCompleteView(APIView):
